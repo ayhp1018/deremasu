@@ -56,6 +56,7 @@
     <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
     <div class="guide" id="guide-text"></div>
     <div class="grid" id="choices"></div>
+    <div id="sub-actions" style="margin-top: 12px;"></div>
     <button class="sub-btn" onclick="backToMenu()">中断してメニューへ戻る</button>
   </div>
 
@@ -662,6 +663,7 @@ Cookie Dough|unit
               updateGuide();
               renderButtons();
             } else {
+              // 1位と2位が両方選ばれた場合
               currentFour.forEach((s, i) => {
                 s.count++;
                 if (i === firstIdx) s.score += 35;
@@ -673,6 +675,42 @@ Cookie Dough|unit
           };
           container.appendChild(btn);
         });
+
+        // ★補助ボタン（スキップ／1曲だけ確定）の表示切り替え★
+        const subArea = document.getElementById("sub-actions");
+        subArea.innerHTML = "";
+        const actionBtn = document.createElement("button");
+        actionBtn.style.cssText = "width:100%; padding:12px; font-size:14px; font-weight:bold; border-radius:8px; cursor:pointer;";
+
+        if (firstIdx === null) {
+          // 1位未選択時：「4曲とも好きじゃない（スキップ）」ボタン
+          actionBtn.innerText = "⏭️ どれも選ばない（4曲ともスキップ）";
+          actionBtn.style.border = "2px solid #95a5a6";
+          actionBtn.style.background = "#f4f6f7";
+          actionBtn.style.color = "#555";
+          actionBtn.onclick = () => {
+            currentFour.forEach(s => {
+              s.count++;
+              s.score -= 15;
+            });
+            nextRound();
+          };
+        } else {
+          // 1位選択後：「1曲だけ確定して次へ」ボタン
+          actionBtn.innerText = "✅ 2位は選ばず、この1曲だけ確定して次へ";
+          actionBtn.style.border = "2px solid #27ae60";
+          actionBtn.style.background = "#eafaf1";
+          actionBtn.style.color = "#1e8449";
+          actionBtn.onclick = () => {
+            currentFour.forEach((s, i) => {
+              s.count++;
+              if (i === firstIdx) s.score += 35;
+              else s.score -= 15;
+            });
+            nextRound();
+          };
+        }
+        subArea.appendChild(actionBtn);
       }
       nextRound();
     }

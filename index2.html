@@ -516,8 +516,8 @@ Cookie Dough|unit|
         img: img ? img.trim() : ""
       };
     });
-const jacketCache = {};
-    function applyJacketImage(title, imgEl) {
+ const jacketCache = {};
+    async function applyJacketImage(title, imgEl) {
       const songObj = ALL_SONGS.find(s => s.title === title);
       if (songObj && songObj.img) {
         imgEl.src = songObj.img;
@@ -531,6 +531,37 @@ const jacketCache = {};
         }
         return;
       }
+
+      try {
+        // 曲名だけで日本のiTunesストアを検索
+        const itunesUrl = `https://apple.com{encodeURIComponent(title)}&country=jp&entity=song&limit=5`;
+        // CORS制限を回避する中継サーバー経由で取得
+        const proxyUrl = `https://allorigins.win{encodeURIComponent(itunesUrl)}`;
+        
+        const res = await fetch(proxyUrl);
+        const wrapper = await res.json();
+        const data = JSON.parse(wrapper.contents);
+
+        if (data && data.results && data.results.length > 0) {
+          // アーティスト名やアルバム名に「シンデレラ」「CINDERELLA」が含まれるものを優先、なければ1件目
+          const match = data.results.find(r => 
+            (r.collectionName && (r.collectionName.includes("CINDERELLA") || r.collectionName.includes("シンデレラ"))) ||
+            (r.artistName && (r.artistName.includes("CINDERELLA") || r.artistName.includes("シンデレラ")))
+          ) || data.results.find(r => r.artworkUrl100);
+
+          if (match && match.artworkUrl100) {
+            const hiResUrl = match.artworkUrl100.replace("100x100bb", "300x300bb");
+            jacketCache[title] = hiResUrl;
+            imgEl.src = hiResUrl;
+            imgEl.style.display = "block";
+            return;
+          }
+        }
+        jacketCache[title] = null;
+      } catch (e) {
+        jacketCache[title] = null;
+      }
+    }
 
       const cbName = "itunes_cb_" + Math.random().toString(36).substring(2, 10);
       window[cbName] = function(data) {

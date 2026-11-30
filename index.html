@@ -57,11 +57,10 @@
     <div class="guide" id="guide-text"></div>
     <div class="grid" id="choices"></div>
     <div id="sub-actions" style="margin-top: 12px;"></div>
-        <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+    <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
       <button id="undo-btn" class="sub-btn" style="margin-top: 0;" onclick="handleUndo()" disabled>↩️ 一つ前に戻る</button>
       <button class="sub-btn" style="margin-top: 0; border-color: #3498db; color: #2980b9; font-weight: bold;" onclick="handleSaveAndExit()">💾 保存して中断</button>
     </div>
-
   </div>
 
   <div id="result-screen" class="container" style="display:none;">
@@ -483,7 +482,16 @@ Morgana|unit
 がおちゅー♪さふぁりぱーく！|unit
 EVERAFTER|unit
 Yes! Party Time!!|unit
+でれぱDEないと|unit
+でれぱれ～ど|unit
+Advance|unit
+でれぱ音頭|unit
+デレぱにぱにック|unit
+デレパノココロ|unit
+デレパの神曲|unit
+でれぱ 拾年の宴|unit
 Treasure☆|unit
+Serendipity Parade!!!|unit
 Stage bye Stage|unit
 スパイスパラダイス|unit
 Starry-Go-Round|unit
@@ -525,6 +533,7 @@ Cookie Dough|unit
       initMenu();
       showScreen("menu-screen");
     }
+
     function initMenu() {
       const container = document.getElementById("dept-list");
       container.innerHTML = "";
@@ -624,8 +633,7 @@ Cookie Dough|unit
       if (currentSaveAction) currentSaveAction();
       backToMenu();
     }
-
-    function startQualifier(deptKey) {
+      function startQualifier(deptKey) {
       const rawList = ALL_SONGS.filter(s => s.dept === deptKey);
       let pool = rawList.map(s => ({ title: s.title, score: 1500, count: 0 }));
       const maxRounds = Math.ceil((pool.length * APPEAR_PER_SONG) / 4);
@@ -635,7 +643,6 @@ Cookie Dough|unit
       let history = [];
       let isResumed = false;
 
-      // 中断データがあるか確認
       const savedTempStr = localStorage.getItem(`deremas_temp_${deptKey}`);
       if (savedTempStr) {
         if (confirm("前回の途中データがあります。続きから再開しますか？\n（「キャンセル」を押すと最初からやり直します）")) {
@@ -653,19 +660,17 @@ Cookie Dough|unit
       document.getElementById("sort-title").innerText = DEPARTMENTS[deptKey];
       showScreen("sort-screen");
 
-      // 「保存して中断」の挙動を登録
       currentSaveAction = () => {
         const tempObj = {
           round: currentRound,
           maxRounds: maxRounds,
           pool: pool,
           fourTitles: currentFour.map(s => s.title),
-          history: history.slice(-30) // 容量節約のため直近30手分の戻る履歴を保持
+          history: history.slice(-30)
         };
         localStorage.setItem(`deremas_temp_${deptKey}`, JSON.stringify(tempObj));
       };
 
-      // 「一つ前に戻る」の挙動を登録
       currentUndoAction = () => {
         if (firstIdx !== null) {
           firstIdx = null;
@@ -702,7 +707,7 @@ Cookie Dough|unit
         if (currentRound >= maxRounds) {
           pool.sort((a, b) => b.score - a.score);
           localStorage.setItem(`deremas_v3_${deptKey}`, JSON.stringify(pool));
-          localStorage.removeItem(`deremas_temp_${deptKey}`); // 完了したら中断データは消す
+          localStorage.removeItem(`deremas_temp_${deptKey}`);
           renderResultScreen(`${DEPARTMENTS[deptKey]} 結果`, pool, true);
           return;
         }
@@ -797,120 +802,136 @@ Cookie Dough|unit
         subArea.appendChild(actionBtn);
       }
 
-if (isResumed) {
-updateScreenState();
-} else {
-nextRound();
-}
-}
-async function startFinal() {
-let finalists = [];
-Object.keys(DEPARTMENTS).forEach(key => {
-const saved = JSON.parse(localStorage.getItem(deremas_v3_${key}));
-finalists.push(...saved.slice(0, TOP_N).map(item => item.title));
-});
-let initialShuffled = [...finalists].sort(() => Math.random() - 0.5);
-let choiceHistory = [];
-// 最終決戦の中断データ確認
-const savedFinalTemp = localStorage.getItem("deremas_temp_final");
-if (savedFinalTemp) {
-if (confirm("最終決戦の途中データがあります。続きから再開しますか？\n（「キャンセル」を押すと最初からやり直します）")) {
-const temp = JSON.parse(savedFinalTemp);
-initialShuffled = temp.shuffled;
-choiceHistory = temp.history || [];
-} else {
-localStorage.removeItem("deremas_temp_final");
-}
-}
-document.getElementById("sort-title").innerText = 🔥 最終決戦（全${finalists.length}曲）;
-document.getElementById("guide-text").innerText = "この中で1番好きな曲を選んでください";
-document.getElementById("guide-text").style.color = "#c0392b";
-document.getElementById("sub-actions").innerHTML = "";
-showScreen("sort-screen");
-const estMax = Math.ceil(finalists.length * (Math.log(finalists.length) / Math.log(4)));
-let activeSessionId = 0;
-currentSaveAction = () => {
-localStorage.setItem("deremas_temp_final", JSON.stringify({
-shuffled: initialShuffled,
-history: choiceHistory
-}));
-};
-currentUndoAction = () => {
-if (choiceHistory.length === 0) return;
-choiceHistory.pop();
-runFinalSession();
-};
-async function runFinalSession() {
-const mySession = ++activeSessionId;
-let step = 0;
-function askUser(candidates) {
-return new Promise((resolve) => {
-if (mySession !== activeSessionId) return;
-if (step < choiceHistory.length) {
-const pastChoice = choiceHistory[step];
-step++;
-resolve(pastChoice);
-return;
-}
-step++;
-const undoBtn = document.getElementById("undo-btn");
-undoBtn.disabled = (choiceHistory.length === 0);
-const percent = Math.min(99, Math.floor((step / estMax) * 100));
-document.getElementById("status-text").innerText = 決勝比較回数: ${step}回 (目安: ${percent}%);
-document.getElementById("progress-fill").style.width = ${percent}%;
-const container = document.getElementById("choices");
-container.innerHTML = "";
-candidates.forEach((title, idx) => {
-const btn = document.createElement("button");
-btn.className = "song-btn";
-btn.innerText = title;
-btn.onclick = () => {
-choiceHistory.push(idx);
-resolve(idx);
-};
-container.appendChild(btn);
-});
-});
-}
-async function mergeFour(arrays) {
-let active = arrays.filter(a => a.length > 0);
-const merged = [];
-while (active.length > 1) {
-const chosenIdx = await askUser(active.map(a => a));
-if (mySession !== activeSessionId) return [];
-merged.push(active[chosenIdx].shift());
-active = active.filter(a => a.length > 0);
-}
-if (active.length === 1) merged.push(...active);
-return merged;
-}
-async function fourWayMergeSort(arr) {
-if (arr.length <= 1) return arr;
-const size = Math.ceil(arr.length / 4);
-const s1 = await fourWayMergeSort(arr.slice(0, size));
-const s2 = await fourWayMergeSort(arr.slice(size, size * 2));
-const s3 = await fourWayMergeSort(arr.slice(size * 2, size * 3));
-const s4 = await fourWayMergeSort(arr.slice(size * 3));
-return await mergeFour([s1, s2, s3, s4]);
-}
-const finalRanking = await fourWayMergeSort([...initialShuffled]);
-if (mySession === activeSessionId) {
-localStorage.setItem("deremas_v3_final", JSON.stringify(finalRanking));
-localStorage.removeItem("deremas_temp_final"); // 完了したら中断データは消す
-renderResultScreen("🏆 最終決戦 総合ランキング", finalRanking, false);
-}
-}
-runFinalSession();
-}
-function resetAllData() {
-if (confirm("保存されているすべての部門結果・中断データ・最終決戦データを削除しますか？")) {
-Object.keys(DEPARTMENTS).forEach(key => {
-localStorage.removeItem(deremas_v3_${key});
-localStorage.removeItem(deremas_temp_${key});
-});
-localStorage.removeItem("deremas_v3_final");
-localStorage.removeItem("deremas_temp_final");
-initMenu();
+      if (isResumed) {
+        updateScreenState();
+      } else {
+        nextRound();
+      }
+    }
+        async function startFinal() {
+      let finalists = [];
+      Object.keys(DEPARTMENTS).forEach(key => {
+        const saved = JSON.parse(localStorage.getItem(`deremas_v3_${key}`));
+        finalists.push(...saved.slice(0, TOP_N).map(item => item.title));
+      });
+
+      let initialShuffled = [...finalists].sort(() => Math.random() - 0.5);
+      let choiceHistory = [];
+
+      const savedFinalTemp = localStorage.getItem("deremas_temp_final");
+      if (savedFinalTemp) {
+        if (confirm("最終決戦の途中データがあります。続きから再開しますか？\n（「キャンセル」を押すと最初からやり直します）")) {
+          const temp = JSON.parse(savedFinalTemp);
+          initialShuffled = temp.shuffled;
+          choiceHistory = temp.history || [];
+        } else {
+          localStorage.removeItem("deremas_temp_final");
+        }
+      }
+
+      document.getElementById("sort-title").innerText = `🔥 最終決戦（全${finalists.length}曲）`;
+      document.getElementById("guide-text").innerText = "この中で1番好きな曲を選んでください";
+      document.getElementById("guide-text").style.color = "#c0392b";
+      document.getElementById("sub-actions").innerHTML = "";
+      showScreen("sort-screen");
+
+      const estMax = Math.ceil(finalists.length * (Math.log(finalists.length) / Math.log(4)));
+      let activeSessionId = 0;
+
+      currentSaveAction = () => {
+        localStorage.setItem("deremas_temp_final", JSON.stringify({
+          shuffled: initialShuffled,
+          history: choiceHistory
+        }));
+      };
+
+      currentUndoAction = () => {
+        if (choiceHistory.length === 0) return;
+        choiceHistory.pop();
+        runFinalSession();
+      };
+
+      async function runFinalSession() {
+        const mySession = ++activeSessionId;
+        let step = 0;
+
+        function askUser(candidates) {
+          return new Promise((resolve) => {
+            if (mySession !== activeSessionId) return;
+
+            if (step < choiceHistory.length) {
+              const pastChoice = choiceHistory[step];
+              step++;
+              resolve(pastChoice);
+              return;
+            }
+
+            step++;
+            const undoBtn = document.getElementById("undo-btn");
+            undoBtn.disabled = (choiceHistory.length === 0);
+
+            const percent = Math.min(99, Math.floor((step / estMax) * 100));
+            document.getElementById("status-text").innerText = `決勝比較回数: ${step}回 (目安: ${percent}%)`;
+            document.getElementById("progress-fill").style.width = `${percent}%`;
+            const container = document.getElementById("choices");
+            container.innerHTML = "";
+
+            candidates.forEach((title, idx) => {
+              const btn = document.createElement("button");
+              btn.className = "song-btn";
+              btn.innerText = title;
+              btn.onclick = () => {
+                choiceHistory.push(idx);
+                resolve(idx);
+              };
+              container.appendChild(btn);
+            });
+          });
+        }
+
+        async function mergeFour(arrays) {
+          let active = arrays.filter(a => a.length > 0);
+          const merged = [];
+          while (active.length > 1) {
+            const chosenIdx = await askUser(active.map(a => a));
+            if (mySession !== activeSessionId) return [];
+            merged.push(active[chosenIdx].shift());
+            active = active.filter(a => a.length > 0);
+          }
+          if (active.length === 1) merged.push(...active);
+          return merged;
+        }
+
+        async function fourWayMergeSort(arr) {
+          if (arr.length <= 1) return arr;
+          const size = Math.ceil(arr.length / 4);
+          const s1 = await fourWayMergeSort(arr.slice(0, size));
+          const s2 = await fourWayMergeSort(arr.slice(size, size * 2));
+          const s3 = await fourWayMergeSort(arr.slice(size * 2, size * 3));
+          const s4 = await fourWayMergeSort(arr.slice(size * 3));
+          return await mergeFour([s1, s2, s3, s4]);
+        }
+
+        const finalRanking = await fourWayMergeSort([...initialShuffled]);
+        if (mySession === activeSessionId) {
+          localStorage.setItem("deremas_v3_final", JSON.stringify(finalRanking));
+          localStorage.removeItem("deremas_temp_final");
+          renderResultScreen("🏆 最終決戦 総合ランキング", finalRanking, false);
+        }
+      }
+
+      runFinalSession();
+    }
+
+    function resetAllData() {
+      if (confirm("保存されているすべての部門結果・中断データ・最終決戦データを削除しますか？")) {
+        Object.keys(DEPARTMENTS).forEach(key => {
+          localStorage.removeItem(`deremas_v3_${key}`);
+          localStorage.removeItem(`deremas_temp_${key}`);
+        });
+        localStorage.removeItem("deremas_v3_final");
+        localStorage.removeItem("deremas_temp_final");
+        initMenu();
       }
     }
 
@@ -918,4 +939,5 @@ initMenu();
   </script>
 </body>
 </html>
+    
   

@@ -3,68 +3,137 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>デレマス楽曲 部門別＆最終決戦ソート</title>
+<title>デレマス楽曲ソート | 473曲ランキングメーカー</title>
 <style>
-  body { font-family: "Helvetica Neue", Arial, sans-serif; text-align: center; padding: 15px; background: #f0f4f8; color: #333; margin: 0; }
-  .container { max-width: 600px; margin: 10px auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-  h1 { font-size: 20px; color: #1a5276; margin-top: 0; }
-  h2 { font-size: 18px; margin-top: 0; }
+  :root {
+    --bg: #f0f4f8;
+    --card-bg: #ffffff;
+    --text: #2c3e50;
+    --sub-text: #607d8b;
+    --primary: #2980b9;
+    --primary-light: #ebf5fb;
+    --border: #dce4ec;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  }
+  [data-theme="cute"] {
+    --bg: #fff5f8; --primary: #e84393; --primary-light: #ffeef4; --border: #fad3e2;
+  }
+  [data-theme="cool"] {
+    --bg: #eef2f9; --primary: #1e3799; --primary-light: #e5ecfa; --border: #cad6f0;
+  }
+  [data-theme="passion"] {
+    --bg: #fff9ee; --primary: #e67e22; --primary-light: #fef2e4; --border: #fae0c3;
+  }
+  [data-theme="dark"] {
+    --bg: #12161f; --card-bg: #1e2433; --text: #ecf0f1; --sub-text: #95a5a6;
+    --primary: #3498db; --primary-light: #25334a; --border: #2f394d; --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    text-align: center; padding: 12px; background: var(--bg); color: var(--text); margin: 0;
+    transition: background 0.25s, color 0.25s;
+  }
+  .container {
+    max-width: 560px; margin: 10px auto; background: var(--card-bg); padding: 24px 18px;
+    border-radius: 18px; box-shadow: var(--shadow); border: 1px solid var(--border);
+  }
+  h1 { font-size: 20px; color: var(--primary); margin: 0 0 6px; letter-spacing: 0.03em; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  .subtitle { font-size: 12px; color: var(--sub-text); margin: 0 0 16px; line-height: 1.5; }
+
+  .theme-bar { display: flex; justify-content: center; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+  .theme-pill {
+    padding: 5px 10px; font-size: 11px; font-weight: bold; border-radius: 20px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer;
+  }
+  .theme-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
   .dept-card { display: flex; gap: 8px; margin: 10px 0; }
-  .dept-btn { flex: 1; padding: 14px; font-size: 15px; font-weight: bold; cursor: pointer; border: 2px solid #3498db; background: #fff; border-radius: 8px; transition: 0.15s; text-align: left; }
-  .dept-btn:hover { background: #ebf5fb; }
-  .dept-btn.done { border-color: #2ecc71; background: #eafaf1; }
-  .view-btn { padding: 0 14px; font-size: 13px; font-weight: bold; cursor: pointer; border: 2px solid #95a5a6; background: #f8f9f9; border-radius: 8px; color: #555; }
-  .final-btn { width: 100%; padding: 16px; margin-top: 20px; font-size: 16px; font-weight: bold; border-radius: 8px; border: 2px solid #e74c3c; background: #fdedec; color: #c0392b; cursor: pointer; }
-  .final-btn:disabled { border-color: #ccc; background: #eee; color: #999; cursor: not-allowed; }
-  .progress-bar { width: 100%; height: 10px; background: #e0e0e0; border-radius: 5px; margin: 10px 0; overflow: hidden; }
-  .progress-fill { height: 100%; background: #3498db; width: 0%; transition: width 0.2s; }
-  .guide { font-size: 17px; font-weight: bold; margin: 12px 0; min-height: 26px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+  .dept-btn {
+    flex: 1; padding: 15px 16px; font-size: 15px; font-weight: bold; cursor: pointer;
+    border: 2px solid var(--border); background: var(--card-bg); color: var(--text);
+    border-radius: 12px; transition: 0.15s; text-align: left;
+  }
+  .dept-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+  .dept-btn.done { border-color: #2ecc71; background: rgba(46, 204, 113, 0.08); }
+  .view-btn {
+    padding: 0 16px; font-size: 13px; font-weight: bold; cursor: pointer;
+    border: 2px solid var(--border); background: var(--bg); border-radius: 12px; color: var(--text);
+  }
+
+  .final-btn {
+    width: 100%; padding: 16px; margin-top: 18px; font-size: 15px; font-weight: bold;
+    border-radius: 12px; border: none; background: linear-gradient(135deg, #e74c3c, #c0392b);
+    color: #fff; cursor: pointer; box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3); transition: 0.15s;
+  }
+  .final-btn:disabled { background: var(--border); color: var(--sub-text); box-shadow: none; cursor: not-allowed; }
+
+  .progress-bar { width: 100%; height: 8px; background: var(--border); border-radius: 99px; margin: 10px 0; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s ease; border-radius: 99px; }
+  .guide { font-size: 15px; font-weight: bold; margin: 12px 0; min-height: 24px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
   .song-btn {
-    position: relative; padding: 16px 8px; font-size: 14px; font-weight: bold; cursor: pointer;
-    background: #fff; border: 2px solid #bdc3c7; border-radius: 10px; min-height: 95px; transition: 0.15s;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; word-break: break-word;
+    position: relative; padding: 18px 10px; font-size: 14px; font-weight: bold; cursor: pointer;
+    background: var(--card-bg); color: var(--text); border: 2px solid var(--border);
+    border-radius: 14px; min-height: 92px; transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    word-break: break-word; line-height: 1.4; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
   }
-  .jacket-img {
-    width: 90px; height: 90px; object-fit: cover; border-radius: 6px; margin-bottom: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);
-  }
-  .song-btn.rank-1 { border-color: #f1c40f; background: #fef9e7; box-shadow: 0 0 0 2px #f1c40f; }
+  .song-btn:active { transform: scale(0.97); }
+  .jacket-img { width: 88px; height: 88px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+  .song-btn.rank-1 { border-color: #f1c40f; background: rgba(241, 196, 15, 0.14); box-shadow: 0 0 0 2px #f1c40f; }
   .song-btn.rank-1::after {
-    content: "👑 1位"; position: absolute; top: 5px; left: 6px;
-    background: #f1c40f; color: #333; font-size: 11px; padding: 2px 6px; border-radius: 4px; z-index: 2;
+    content: "👑 1位"; position: absolute; top: 6px; left: 8px;
+    background: #f1c40f; color: #222; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
   }
-  ol { text-align: left; padding-left: 28px; max-height: 60vh; overflow-y: auto; border-top: 1px solid #eee; border-bottom: 1px solid #eee; }
-  li { padding: 8px 4px; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
-  li.top-cut { background: #fffdf0; font-weight: bold; }
+
+  ol { text-align: left; padding-left: 30px; max-height: 58vh; overflow-y: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 12px 0; }
+  li { padding: 10px 4px; border-bottom: 1px solid var(--border); font-size: 14px; }
+  li.top-cut { background: rgba(241, 196, 15, 0.1); font-weight: bold; }
   .result-row { display: flex; align-items: center; gap: 10px; }
-  .mini-jacket { width: 36px; height: 36px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
-  .sub-btn { margin-top: 15px; padding: 10px 20px; font-size: 14px; cursor: pointer; border-radius: 6px; border: 1px solid #ccc; background: #fff; }
+  .mini-jacket { width: 36px; height: 36px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+  .sub-btn {
+    margin-top: 12px; padding: 10px 18px; font-size: 13px; font-weight: bold; cursor: pointer;
+    border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  }
   .sub-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 </style>
 </head>
 <body>
 
   <div id="menu-screen" class="container">
-    <h1>デレマス楽曲 部門別＆最終決戦ソート</h1>
-    <p style="font-size: 13px; color: #666;">各部門（2位まで選ぶ高速方式）を完了すると、各部門トップ15による最終決戦（厳密ソート）が解放されます。</p>
+    <h1>✨ デレマス楽曲ソート ✨</h1>
+    <p class="subtitle">各部門の予選（2位まで選ぶ高速方式）を完了すると、<br>上位15曲ずつによる最終決戦が解放されます。</p>
+    
+    <div class="theme-bar" id="theme-bar">
+      <button class="theme-pill" data-t="default" onclick="setTheme('default')">💎 CGブルー</button>
+      <button class="theme-pill" data-t="cute" onclick="setTheme('cute')">🎀 キュート</button>
+      <button class="theme-pill" data-t="cool" onclick="setTheme('cool')">❄️ クール</button>
+      <button class="theme-pill" data-t="passion" onclick="setTheme('passion')">☀️ パッション</button>
+      <button class="theme-pill" data-t="dark" onclick="setTheme('dark')">🌙 ダーク</button>
+    </div>
+
     <div id="dept-list"></div>
     <button id="final-btn" class="final-btn" onclick="startFinal()" disabled>🔥 全部門トップ15 最終決戦を始める</button>
     <div id="final-view-area" style="margin-top: 10px;"></div>
-    <div style="margin-top: 25px; border-top: 1px solid #eee; padding-top: 15px;">
-      <button onclick="resetAllData()" style="font-size: 12px; color: #888; background: none; border: none; text-decoration: underline; cursor: pointer;">すべての保存データをリセットする</button>
+    <div style="margin-top: 25px; border-top: 1px solid var(--border); padding-top: 15px;">
+      <button onclick="resetAllData()" style="font-size: 12px; color: var(--sub-text); background: none; border: none; text-decoration: underline; cursor: pointer;">すべての保存データをリセットする</button>
     </div>
   </div>
 
   <div id="sort-screen" class="container" style="display:none;">
     <h2 id="sort-title">部門名</h2>
-    <div id="status-text" style="font-size: 13px; color: #666;">進行状況</div>
+    <div id="status-text" style="font-size: 13px; color: var(--sub-text);">進行状況</div>
     <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
     <div class="guide" id="guide-text"></div>
     <div class="grid" id="choices"></div>
     <div id="sub-actions" style="margin-top: 12px;"></div>
     <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
       <button id="undo-btn" class="sub-btn" style="margin-top: 0;" onclick="handleUndo()" disabled>↩️ 一つ前に戻る</button>
-      <button class="sub-btn" style="margin-top: 0; border-color: #3498db; color: #2980b9; font-weight: bold;" onclick="handleSaveAndExit()">💾 保存して中断</button>
+      <button class="sub-btn" style="margin-top: 0; border-color: var(--primary); color: var(--primary);" onclick="handleSaveAndExit()">💾 保存して中断</button>
     </div>
   </div>
 
@@ -76,7 +145,6 @@
   </div>
 
   <script>
-    // ★ジャケット画像を表示したい曲は「曲名|部門|画像URL」の形式で書きます
     const RAW_DATA = `
 Never say never|solo|
 あんずのうた|solo|
@@ -488,7 +556,16 @@ Morgana|unit|
 がおちゅー♪さふぁりぱーく！|unit|
 EVERAFTER|unit|
 Yes! Party Time!!|unit|
+でれぱDEないと|unit|
+でれぱれ～ど|unit|
+Advance|unit|
+でれぱ音頭|unit|
+デレぱにぱにック|unit|
+デレパノココロ|unit|
+デレパの神曲|unit|
+でれぱ 拾年の宴|unit|
 Treasure☆|unit|
+Serendipity Parade!!!|unit|
 Stage bye Stage|unit|
 スパイスパラダイス|unit|
 Starry-Go-Round|unit|
@@ -516,89 +593,21 @@ Cookie Dough|unit|
         img: img ? img.trim() : ""
       };
     });
- const jacketCache = {};
-    async function applyJacketImage(title, imgEl) {
-      const songObj = ALL_SONGS.find(s => s.title === title);
-      if (songObj && songObj.img) {
-        imgEl.src = songObj.img;
-        imgEl.style.display = "block";
-        return;
-      }
-      if (jacketCache[title] !== undefined) {
-        if (jacketCache[title]) {
-          imgEl.src = jacketCache[title];
-          imgEl.style.display = "block";
-        }
-        return;
-      }
 
-      try {
-        // 曲名だけで日本のiTunesストアを検索
-        const itunesUrl = `https://apple.com{encodeURIComponent(title)}&country=jp&entity=song&limit=5`;
-        // CORS制限を回避する中継サーバー経由で取得
-        const proxyUrl = `https://allorigins.win{encodeURIComponent(itunesUrl)}`;
-        
-        const res = await fetch(proxyUrl);
-        const wrapper = await res.json();
-        const data = JSON.parse(wrapper.contents);
-
-        if (data && data.results && data.results.length > 0) {
-          // アーティスト名やアルバム名に「シンデレラ」「CINDERELLA」が含まれるものを優先、なければ1件目
-          const match = data.results.find(r => 
-            (r.collectionName && (r.collectionName.includes("CINDERELLA") || r.collectionName.includes("シンデレラ"))) ||
-            (r.artistName && (r.artistName.includes("CINDERELLA") || r.artistName.includes("シンデレラ")))
-          ) || data.results.find(r => r.artworkUrl100);
-
-          if (match && match.artworkUrl100) {
-            const hiResUrl = match.artworkUrl100.replace("100x100bb", "300x300bb");
-            jacketCache[title] = hiResUrl;
-            imgEl.src = hiResUrl;
-            imgEl.style.display = "block";
-            return;
-          }
-        }
-        jacketCache[title] = null;
-      } catch (e) {
-        jacketCache[title] = null;
-      }
-    }
-
-      const cbName = "itunes_cb_" + Math.random().toString(36).substring(2, 10);
-      window[cbName] = function(data) {
-        delete window[cbName];
-        const scriptEl = document.getElementById(cbName);
-        if (scriptEl) scriptEl.remove();
-
-        if (data && data.results && data.results.length > 0) {
-          const firstItem = data.results.find(r => r.artworkUrl100);
-          if (firstItem && firstItem.artworkUrl100) {
-            const hiResUrl = firstItem.artworkUrl100.replace("100x100bb", "300x300bb");
-            jacketCache[title] = hiResUrl;
-            imgEl.src = hiResUrl;
-            imgEl.style.display = "block";
-            return;
-          }
-        }
-        jacketCache[title] = null;
-      };
-
-      const query = encodeURIComponent(title);
-      const script = document.createElement("script");
-      script.id = cbName;
-      script.src = `https://apple.com{query}&country=jp&entity=song&limit=3&callback=${cbName}`;
-      script.onerror = function() {
-        delete window[cbName];
-        script.remove();
-        jacketCache[title] = null;
-      };
-      document.body.appendChild(script);
-    }
     const TOP_N = 15;
     const APPEAR_PER_SONG = 3;
     const DEPARTMENTS = {
       solo: "ソロ曲部門",
       unit: "ユニット曲部門"
     };
+
+    function setTheme(themeName) {
+      document.documentElement.setAttribute("data-theme", themeName);
+      localStorage.setItem("deremas_theme", themeName);
+      document.querySelectorAll(".theme-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-t") === themeName);
+      });
+    }
 
     function showScreen(screenId) {
       ["menu-screen", "sort-screen", "result-screen"].forEach(id => {
@@ -612,6 +621,9 @@ Cookie Dough|unit|
     }
 
     function initMenu() {
+      const savedTheme = localStorage.getItem("deremas_theme") || "default";
+      setTheme(savedTheme);
+
       const container = document.getElementById("dept-list");
       container.innerHTML = "";
       let completedCount = 0;
@@ -634,7 +646,7 @@ Cookie Dough|unit|
         } else if (savedData) {
           statusHtml = `<span style="font-size:12px; color:#27ae60;">✅ 完了済み（クリックで再挑戦）</span>`;
         } else {
-          statusHtml = `<span style="font-size:12px; color:#7f8c8d;">▶ 未実施</span>`;
+          statusHtml = `<span style="font-size:12px; color:var(--sub-text);">▶ 未実施</span>`;
         }
 
         btn.innerHTML = `${DEPARTMENTS[key]} <span style="font-size:12px; font-weight:normal;">(${songCount}曲)</span><br>${statusHtml}`;
@@ -719,7 +731,7 @@ Cookie Dough|unit|
       if (currentSaveAction) currentSaveAction();
       backToMenu();
     }
-       function startQualifier(deptKey) {
+    function startQualifier(deptKey) {
       const rawList = ALL_SONGS.filter(s => s.dept === deptKey);
       let pool = rawList.map(s => ({ title: s.title, img: s.img, score: 1500, count: 0 }));
       const maxRounds = Math.ceil((pool.length * APPEAR_PER_SONG) / 4);
@@ -734,7 +746,6 @@ Cookie Dough|unit|
         if (confirm("前回の途中データがあります。続きから再開しますか？\n（「キャンセル」を押すと最初からやり直します）")) {
           const temp = JSON.parse(savedTempStr);
           pool = temp.pool;
-          // 最新RAW_DATAの画像URLを反映させる
           pool.forEach(p => {
             const latest = rawList.find(r => r.title === p.title);
             if (latest) p.img = latest.img;
@@ -864,13 +875,13 @@ Cookie Dough|unit|
         const subArea = document.getElementById("sub-actions");
         subArea.innerHTML = "";
         const actionBtn = document.createElement("button");
-        actionBtn.style.cssText = "width:100%; padding:12px; font-size:14px; font-weight:bold; border-radius:8px; cursor:pointer;";
+        actionBtn.style.cssText = "width:100%; padding:12px; font-size:14px; font-weight:bold; border-radius:10px; cursor:pointer;";
 
         if (firstIdx === null) {
           actionBtn.innerText = "⏭️ どれも選ばない（4曲ともスキップ）";
-          actionBtn.style.border = "2px solid #95a5a6";
-          actionBtn.style.background = "#f4f6f7";
-          actionBtn.style.color = "#555";
+          actionBtn.style.border = "2px solid var(--border)";
+          actionBtn.style.background = "var(--bg)";
+          actionBtn.style.color = "var(--sub-text)";
           actionBtn.onclick = () => {
             saveHistory();
             currentFour.forEach(s => {
@@ -882,8 +893,8 @@ Cookie Dough|unit|
         } else {
           actionBtn.innerText = "✅ 2位は選ばず、この1曲だけ確定して次へ";
           actionBtn.style.border = "2px solid #27ae60";
-          actionBtn.style.background = "#eafaf1";
-          actionBtn.style.color = "#1e8449";
+          actionBtn.style.background = "rgba(39, 174, 96, 0.1)";
+          actionBtn.style.color = "#27ae60";
           actionBtn.onclick = () => {
             saveHistory();
             currentFour.forEach((s, i) => {
@@ -903,7 +914,7 @@ Cookie Dough|unit|
         nextRound();
       }
     }
-     async function startFinal() {
+      async function startFinal() {
       let finalists = [];
       Object.keys(DEPARTMENTS).forEach(key => {
         const saved = JSON.parse(localStorage.getItem(`deremas_v3_${key}`));
@@ -926,7 +937,7 @@ Cookie Dough|unit|
 
       document.getElementById("sort-title").innerText = `🔥 最終決戦（全${finalists.length}曲）`;
       document.getElementById("guide-text").innerText = "この中で1番好きな曲を選んでください";
-      document.getElementById("guide-text").style.color = "#c0392b";
+      document.getElementById("guide-text").style.color = "#e74c3c";
       document.getElementById("sub-actions").innerHTML = "";
       showScreen("sort-screen");
 
@@ -1039,5 +1050,6 @@ Cookie Dough|unit|
   </script>
 </body>
 </html>
+  
 
 

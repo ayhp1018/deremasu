@@ -72,10 +72,452 @@
       document.getElementById("error-box").innerText = "エラー発生(" + line + "行目): " + msg;
     };
 
-const ALL_SONGS = [
-{title:"Never say never",dept:"solo"},{title:"あんずのうた",dept:"solo"},{title:"ショコラ・ティアラ",dept:"solo"},{title:"こいかぜ",dept:"solo"},{title:"DOKIDOKIリズム",dept:"solo"},{title:"華蕾夢ミル狂詩曲〜魂ノ導〜",dept:"solo"},{title:"おねだり Shall We 〜?",dept:"solo"},{title:"ましゅまろ☆キッス",dept:"solo"},{title:"TOKIMEKIエスカレート",dept:"solo"},{title:"S(mile)ING!",dept:"solo"},{title:"Naked Romance",dept:"solo"},{title:"Twilight Sky",dept:"solo"},{title:"アップルパイ・プリンセス",dept:"solo"},{title:"Angel Breeze",dept:"solo"},{title:"ミツボシ☆☆★",dept:"solo"},{title:"お願い! シンデレラ",dept:"unit"},{title:"熱血乙女A",dept:"solo"},{title:"Romantic Now",dept:"solo"},{title:"メルヘンデビュー!",dept:"solo"},{title:"ヴィーナスシンドローム",dept:"solo"},{title:"To my darling…",dept:"solo"},{title:"輝く世界の魔法",dept:"unit"},{title:"エヴリデイドリーム",dept:"solo"},{title:"小さな恋の密室事件",dept:"solo"},{title:"風色メロディ",dept:"solo"},{title:"You're stars shine on me",dept:"solo"},{title:"お散歩カメラ",dept:"solo"},{title:"毒茸伝説",dept:"solo"},{title:"2nd SIDE",dept:"solo"},{title:"薄荷 -ハッカ-",dept:"solo"},{title:"花簪 HANAKANZASHI",dept:"solo"},{title:"ミラクルテレパシー",dept:"solo"},{title:"We're the friends!",dept:"unit"},{title:"メッセージ",dept:"unit"},{title:"Bright Blue",dept:"solo"},{title:"気持ちいいよね 一等賞！",dept:"solo"},{title:"き・ま・ぐ・れ☆Cafe au lait!",dept:"solo"},{title:"Hotel Moonside",dept:"solo"},{title:"みんなのきもち",dept:"solo"},{title:"Absolute NIne",dept:"unit"},{title:"つぼみ",dept:"unit"},{title:"in fact",dept:"solo"},{title:"Can't stop!!",dept:"solo"},{title:"秘密のトワレ",dept:"solo"},{title:"青の一番星",dept:"solo"},{title:"ラヴィアンローズ",dept:"solo"},{title:"Radio Happy",dept:"solo"},{title:"恋色エナジー",dept:"solo"},{title:"共鳴世界の存在論",dept:"solo"},{title:"lilac time",dept:"solo"},{title:"恋のHamburg♪",dept:"solo"},{title:"Take me☆Take you",dept:"unit"},{title:"キミのそばでずっと",dept:"unit"},{title:"EVERMORE",dept:"unit"},{title:"追い風Running",dept:"solo"},{title:"One Life",dept:"solo"},{title:"祈りの花",dept:"solo"},{title:"恋が咲く季節",dept:"unit"},{title:"always",dept:"unit"},{title:"楽園",dept:"solo"},{title:"Last Kiss",dept:"solo"},{title:"おんなの道は星の道",dept:"solo"},{title:"Trust me",dept:"unit"},{title:"君への詩",dept:"unit"},{title:"谷の底で咲く花は",dept:"solo"},{title:"もりのくにから",dept:"solo"},{title:"しゅがーはぁと☆レボリューション",dept:"solo"},{title:"夢をのぞいたら",dept:"unit"},{title:"Sun! High! Gold!",dept:"unit"},{title:"Claw My Heart",dept:"solo"},{title:"あらかねの器",dept:"solo"},{title:"OTAHEN アンセム",dept:"solo"},{title:"Never ends",dept:"unit"},{title:"Brand new!",dept:"unit"},{title:"Beat of the Night",dept:"solo"},{title:"＃HE4DSHOT",dept:"solo"},{title:"14平米にスーベニア",dept:"solo"},{title:"EVERLASTING",dept:"unit"},{title:"キセキの証",dept:"unit"},{title:"Let's Sail Away!!!",dept:"unit"},{title:"ココカラミライヘ！",dept:"unit"},{title:"トキメキは赤くて甘い",dept:"solo"},{title:"Packing Her Favorite",dept:"solo"},{title:"ソウソウ",dept:"solo"},{title:"セレブレイト・スターレイル",dept:"solo"},{title:"ノーチラスソナー -Nautilus Sonar-",dept:"solo"},{title:"サイン・オブ・ホープ",dept:"solo"},{title:"Dreamy Anniversary",dept:"unit"},{title:"Next Chapter",dept:"unit"},{title:"パジャマジャマ",dept:"unit"},{title:"この恋の解を答えなさい",dept:"unit"},{title:"WINTER and WINDOW",dept:"unit"},{title:"Clock Hands",dept:"solo"},{title:"にんぎょひめ練習中！",dept:"solo"},{title:"あの子が街に来なサンタ",dept:"solo"},{title:"Numberless",dept:"solo"},{title:"メサイア",dept:"solo"},{title:"千夜一夜",dept:"solo"},{title:"HOURGLASS",dept:"unit"},{title:"Nation Blue",dept:"unit"},{title:"Orange Sapphire",dept:"unit"},{title:"アタシポンコツアンドロイド",dept:"unit"},{title:"ススメ☆オトメ ～jewel parade～",dept:"unit"},{title:"オルゴールの小箱",dept:"unit"},{title:"絶対特権主張しますっ！",dept:"unit"},{title:"パステルピンクな恋",dept:"unit"},{title:"ゴキゲンParty Night",dept:"unit"},{title:"明日また会えるよね",dept:"unit"},{title:"きみにいっぱい☆",dept:"unit"},{title:"咲いてJewel",dept:"unit"},{title:"Near to You",dept:"unit"},{title:"チョコレート？レモネード？どっち??",dept:"unit"},{title:"認めてくれなくたっていいよ",dept:"unit"},{title:"Starry Night",dept:"unit"},{title:"熱情エナモラル",dept:"unit"},{title:"はにかみdays",dept:"solo"},{title:"AnemoneStar",dept:"solo"},{title:"ステップ！",dept:"solo"},{title:"ニャンと☆スペクタクル",dept:"solo"},{title:"SUPER LOVE☆",dept:"solo"},{title:"NUDIE★",dept:"solo"},{title:"空と風と恋のワルツ",dept:"solo"},{title:"Sparkling Girl",dept:"solo"},{title:"おかしな国のおかし屋さん",dept:"solo"},{title:"Bloody Festa",dept:"solo"},{title:"青空リレーション",dept:"solo"},{title:"PANDEMIC ALONE",dept:"solo"},{title:"にょわにょわーるど☆",dept:"solo"},{title:"cherrymerrycherry",dept:"solo"},{title:"スローライフ・ファンタジー",dept:"solo"},{title:"Frozen Tears",dept:"solo"},{title:"メルヘン∞メタモルフォーゼ！",dept:"solo"},{title:"薄紅",dept:"solo"},{title:"たくさん！",dept:"solo"},{title:"Neo Beautiful Pain",dept:"solo"},{title:"マイ・スイート・ハネムーン",dept:"solo"},{title:"わたぐも",dept:"solo"},{title:"サイキック！ぱーりーないと☆",dept:"solo"},{title:"フレデリカ、猫やめるよ",dept:"solo"},{title:"Dreaming of you",dept:"solo"},{title:"Voyage",dept:"solo"},{title:"みなぎれ！ボボボンバー",dept:"solo"},{title:"PROUST EFFECT",dept:"solo"},{title:"if",dept:"solo"},{title:"踊りまくろ☆ダンシング・ナイト",dept:"solo"},{title:"銀河図書館",dept:"solo"},{title:"アツアツ♪マカロニグラタン",dept:"solo"},{title:"Private Sign",dept:"solo"},{title:"Dear My Dreamers",dept:"solo"},{title:"ハピガ！",dept:"solo"},{title:"花のことば",dept:"solo"},{title:"ヒトトキトキメキ",dept:"solo"},{title:"夢幻ノ救憐唱 ～堕チル星ノ調ベ～",dept:"solo"},{title:"to you for me",dept:"solo"},{title:"反逆的同一性 -Rebellion Identity-",dept:"solo"},{title:"愛の讃歌",dept:"solo"},{title:"おねえちゃんデスコ",dept:"solo"},{title:"ヒカリ→シンコキュウ→ミライ",dept:"solo"},{title:"サニードロップ",dept:"solo"},{title:"Blessing",dept:"solo"},{title:"銀のイルカと熱い風",dept:"unit"},{title:"とんでいっちゃいたいの",dept:"unit"},{title:"夏恋 -NATSU KOI-",dept:"unit"},{title:"CoCo夏夏夏 Holiday",dept:"unit"},{title:"秋風に手を振って",dept:"unit"},{title:"Halloween♥Code",dept:"unit"},{title:"さよならアンドロメダ",dept:"unit"},{title:"空想探査計画",dept:"unit"},{title:"ツインテールの風",dept:"unit"},{title:"White again",dept:"unit"},{title:"Frost",dept:"unit"},{title:"冬空プレシャス",dept:"unit"},{title:"桜の風",dept:"unit"},{title:"HARURUNRUN",dept:"unit"},{title:"未完成の歴史",dept:"unit"},{title:"Spring Screaming",dept:"unit"},{title:"不埒なCANVAS",dept:"unit"},{title:"印象",dept:"unit"},{title:"躍るFLAGSHIP",dept:"unit"},{title:"Athanasia",dept:"unit"},{title:"イケナイGO AHEAD",dept:"unit"},{title:"Driving My Way",dept:"unit"},{title:"ずるじゃん",dept:"solo"},{title:"日々あどべんちゃーなのでしてー",dept:"solo"},{title:"Myself",dept:"solo"},{title:"純情接近STORY",dept:"solo"},{title:"Reflective illumination night",dept:"solo"},{title:"ハンドメイドスマイル",dept:"solo"},{title:"DELIGHT",dept:"solo"},{title:"Arrowhead",dept:"solo"},{title:"Bullet Ride",dept:"solo"},{title:"ネコドル☆オーバー・ザ・ワールド",dept:"solo"},{title:"大阪タコちゃんラブちゃん",dept:"solo"},{title:"WET",dept:"solo"},{title:"なみだのくに",dept:"solo"},{title:"Little More",dept:"solo"},{title:"読んで！甘辛Script",dept:"solo"},{title:"碧空ノ一路",dept:"solo"},{title:"DYNAMITE FEVER MEGAMIX",dept:"solo"},{title:"青春のWanna!",dept:"solo"},{title:"Merry Warm Bodies",dept:"solo"},{title:"Darkness",dept:"solo"},{title:"Cosmo Cosme",dept:"solo"},{title:"さいきっく☆うぉんちゅー！",dept:"solo"},{title:"Coffret Comet",dept:"solo"},{title:"ひだまりの中で",dept:"solo"},{title:"そのままで",dept:"solo"},{title:"シンデレラNo.1",dept:"unit"},{title:"ROSE ～禁じられた愛～",dept:"unit"},{title:"大好きのブーケ",dept:"unit"},{title:"すりーぷすきっぷ",dept:"unit"},{title:"Virgin Love",dept:"unit"},{title:"炎の華",dept:"solo"},{title:"LOVE☆ハズカム",dept:"solo"},{title:"ドレミファクトリー！",dept:"unit"},{title:"あこがれステッチ",dept:"solo"},{title:"ひまわりマークをさがせ！",dept:"solo"},{title:"GEMSTONE",dept:"solo"},{title:"Star!!",dept:"unit"},{title:"夕映えプレゼント",dept:"unit"},{title:"Memories",dept:"unit"},{title:"できたてEvo! Revo! Generation!",dept:"unit"},{title:"-LEGNE- 仇なす剣 光の旋律",dept:"solo"},{title:"Happy×2 Days",dept:"unit"},{title:"LET'S GO HAPPY!!",dept:"unit"},{title:"ØωØver!!",dept:"unit"},{title:"GOIN'!!!",dept:"unit"},{title:"Shine!!",dept:"unit"},{title:"夢色ハーモニー",dept:"unit"},{title:"私色ギフト",dept:"unit"},{title:"Heart Voice",dept:"unit"},{title:"Wonder goes on!!",dept:"unit"},{title:"Rockin' Emotion",dept:"solo"},{title:"この空の下",dept:"unit"},{title:"Trancing Pulse",dept:"unit"},{title:"Nebula Sky",dept:"solo"},{title:"心もよう",dept:"unit"},{title:"流れ星キセキ",dept:"unit"},{title:"M@GIC☆",dept:"unit"},{title:"Nocturne",dept:"unit"},{title:"shabon song",dept:"unit"},{title:"あいくるしい",dept:"unit"},{title:"Lunatic Show",dept:"unit"},{title:"Flip Flop",dept:"unit"},{title:"青空エール",dept:"unit"},{title:"STORY",dept:"unit"},{title:"キラッ！満開スマイル",dept:"unit"},{title:"エチュードは1曲だけ",dept:"unit"},{title:"SUN♡FLOWER",dept:"unit"},{title:"きらりんロボのテーマ",dept:"solo"},{title:"Blooming Days",dept:"unit"},{title:"秋めいて Ding Dong Dang!",dept:"unit"},{title:"Snow＊Love",dept:"unit"},{title:"いとしーさー♥",dept:"unit"},{title:"なつっこ音頭",dept:"unit"},{title:"さよならアロハ",dept:"unit"},{title:"Dreaming Star",dept:"solo"},{title:"きゅん・きゅん・まっくす",dept:"unit"},{title:"Max Beat",dept:"unit"},{title:"TAKAMARI☆CLIMAXXX!!!!!",dept:"unit"},{title:"Sing the Prologue♪",dept:"unit"},{title:"春恋フレーム",dept:"solo"},{title:"私色のプレリュード",dept:"solo"},{title:"世界滅亡 or KISS",dept:"solo"},{title:"ダイアモンド・アテンション",dept:"unit"},{title:"オヤマトペ♪",dept:"solo"},{title:"弾丸サバイバー",dept:"solo"},{title:"Shinobi 4.0 忍者のすゝめ",dept:"solo"},{title:"君のステージ衣装、本当は...",dept:"unit"},{title:"プライスレス ドーナッCyu♡",dept:"solo"},{title:"思い出じゃない今日を",dept:"solo"},{title:"初夢をあなたと",dept:"solo"},{title:"Life is HaRMONY",dept:"unit"},{title:"Milky Mode",dept:"solo"},{title:"泡沫のアイオーン",dept:"solo"},{title:"満願成就♪巫女の神頼み！",dept:"solo"},{title:"ぴにゃこら太絵かき歌",dept:"solo"},{title:"オウムアムアに幸運を",dept:"unit"},{title:"Shine In The Sky☆",dept:"unit"},{title:"よりみちリトルスター",dept:"unit"},{title:"Nightwear",dept:"unit"},{title:"ACE",dept:"solo"},{title:"アイム・ア・リトル・プリンセス ～お星さまにお願い～",dept:"solo"},{title:"アタシガルール",dept:"solo"},{title:"ゼロトゥワン!!",dept:"unit"},{title:"グッデイ・グッナイ",dept:"unit"},{title:"キラメキ☆",dept:"unit"},{title:"とくとく……とく……",dept:"solo"},{title:"おめざめめーめー",dept:"solo"},{title:"とどけ！ アイドル",dept:"unit"},{title:"Snow Wings",dept:"unit"},{title:"Tulip",dept:"unit"},{title:"ハイファイ☆デイズ",dept:"unit"},{title:"生存本能ヴァルキュリア",dept:"unit"},{title:"純情Midnight伝説",dept:"unit"},{title:"Love∞Destiny",dept:"unit"},{title:"サマカニ!!",dept:"unit"},{title:"BEYOND THE STARLIGHT",dept:"unit"},{title:"ラブレター",dept:"unit"},{title:"Jet to the Future",dept
-:"unit"},{title:"あんきら！？狂騒曲",dept:"unit"},{title:"命燃やして恋せよ乙女",dept:"unit"},{title:"Sweet Witches' Night 〜6人目はだぁれ〜",dept:"unit"},{title:"情熱ファンファンファーレ",dept:"unit"},{title:"桜の頃",dept:"unit"},{title:"∀NSWER",dept:"unit"},{title:"Nothing but You",dept:"unit"},{title:"モーレツ★世直しギルティ！",dept:"unit"},{title:"With Love",dept:"unit"},{title:"リトルリドル",dept:"unit"},{title:"Kawaii make MY day!",dept:"unit"},{title:"双翼の独奏歌",dept:"unit"},{title:"イリュージョニスタ！",dept:"unit"},{title:"Twin☆くるっ★テール",dept:"unit"},{title:"Trinity Field",dept:"unit"},{title:"Happy New Yeah!",dept:"unit"},{title:"美に入り彩を穿つ",dept:"unit"},{title:"Vast world",dept:"unit"},{title:"凸凹スピードスター",dept:"unit"},{title:"クレイジークレイジー",dept:"unit"},{title:"ガールズ・イン・ザ・フロンティア",dept:"unit"},{title:"Pretty Liar",dept:"unit"},{title:"アンデッド・ダンスロック",dept:"unit"},{title:"Sunshine See May",dept:"unit"},{title:"Palette",dept:"unit"},{title:"義勇忍侠花吹雪",dept:"unit"},{title:"Needle Light",dept:"unit"},{title:"Fascinate",dept:"unit"},{title:"O-Ku-Ri-Mo-No Sunday!",dept:"unit"},{title:"無重力シャトル",dept:"unit"},{title:"バベル",dept:"unit"},{title:"TRUE COLORS",dept:"unit"},{title:"ステップ&スキップ",dept:"unit"},{title:"Gossip Club",dept:"unit"},{title:"Secret Daybreak",dept:"unit"},{title:"ギュっとMilky Way",dept:"unit"},{title:"幸せの法則 ～ルール～",dept:"unit"},{title:"Gaze and Gaze",dept:"unit"},{title:"輝け！ビートシューター",dept:"unit"},{title:"Great Journey",dept:"unit"},{title:"オタク is LOVE!",dept:"unit"},{title:"ほほえみDiary",dept:"unit"},{title:"太陽の絵の具箱",dept:"unit"},{title:"Joker",dept:"unit"},{title:"ヒーローヴァーサスレイナンジョー",dept:"unit"},{title:"Go Just Go!",dept:"unit"},{title:"オレンジタイム",dept:"unit"},{title:"THE VILLAIN’S NIGHT",dept:"unit"},{title:"Wish you Happiness!!",dept:"unit"},{title:"EVIL LIVE",dept:"unit"},{title:"Just Us Justice",dept:"unit"},{title:"Hungry Bambi",dept:"unit"},{title:"Home Sweet Home",dept:"unit"},{title:"パ・リ・ラ",dept:"unit"},{title:"Secret Mirage",dept:"unit"},{title:"レッド・ソール",dept:"unit"},{title:"星環世界",dept:"unit"},{title:"Drastic Melody",dept:"unit"},{title:"堕ちる果実",dept:"unit"},{title:"Demolish",dept:"unit"},{title:"ストリート・ランウェイ",dept:"unit"},{title:"ラビューダ♡トライアングル",dept:"unit"},{title:"まほうのまくら",dept:"unit"},{title:"メモリーブロッサム",dept:"unit"},{title:"No One Knows",dept:"unit"},{title:"チカラ！イズ！ぱわー！！",dept:"unit"},{title:"ささのはに、うたかたに。",dept:"unit"},{title:"サマーサイダー",dept:"unit"},{title:"ギョーてん！しーわーるど！",dept:"unit"},{title:"廻談詣り",dept:"unit"},{title:"MOTTO!",dept:"unit"},{title:"UNIQU3 VOICES!!!",dept:"unit"},{title:"ダンシング・デッド",dept:"unit"},{title:"Majoram Therapie",dept:"unit"},{title:"ハートボイルドウォーズ",dept:"unit"},{title:"Isosceles",dept:"unit"},{title:"N.O.R.〜Notes of Revolution〜革命についての覚書",dept:"unit"},{title:"ミライコンパス",dept:"unit"},{title:"さやけき花の生命に",dept:"unit"},{title:"全開!ミラクルアドベンチャー!",dept:"unit"},{title:"Night Time Wander",dept:"unit"},{title:"ノートの中のテラリウム",dept:"unit"},{title:"無限L∞PだLOVE♡",dept:"unit"},{title:"Hardcore Toyworld",dept:"unit"},{title:"HALLOWEEN GAME",dept:"unit"},{title:"D-ark L-ily's Grin",dept:"unit"},{title:"Teeenage☆Groovin‘",dept:"unit"},{title:"ワタシ御伽ばなシ",dept:"unit"},{title:"ミステリーハート",dept:"unit"},{title:"スバル",dept:"unit"},{title:"書きかけのラブレター",dept:"unit"},{title:"ジュビリー",dept:"unit"},{title:"神様！絶対だよ",dept:"unit"},{title:"アッパレ♪Mahara★Japaaan!",dept:"unit"},{title:"流星浪漫",dept:"unit"},{title:"Enishi",dept:"unit"},{title:"バラカストーリア ～月と太陽に祝福を～",dept:"unit"},{title:"モラトリアム",dept:"unit"},{title:"Fantasia for the Girls",dept:"unit"},{title:"Fin[e]～美しき終焉～",dept:"unit"},{title:"EPHEMERAL AЯROW",dept:"unit"},{title:"We wish your smile",dept:"unit"},{title:"スマイルファンタジー",dept:"unit"},{title:"イーリャンサンキュー",dept:"unit"},{title:"禍魂朧夜",dept:"unit"},{title:"Morgana",dept:"unit"},{title:"オトメゴコロ更新中",dept:"unit"},{title:"がおちゅー♪さふぁりぱーく！",dept:"unit"},{title:"EVERAFTER",dept:"unit"},{title:"Yes! Party Time!!",dept:"unit"},{title:"でれぱDEないと",dept:"unit"},{title:"でれぱれ～ど",dept:"unit"},{title:"Advance",dept:"unit"},{title:"でれぱ音頭",dept:"unit"},{title:"デレぱにぱにック",dept:"unit"},{title:"デレパノココロ",dept:"unit"},{title:"デレパの神曲",dept:"unit"},{title:"でれぱ 拾年の宴",dept:"unit"},{title:"Treasure☆",dept:"unit"},{title:"Serendipity Parade!!!",dept:"unit"},{title:"Stage bye Stage",dept:"unit"},{title:"スパイスパラダイス",dept:"unit"},{title:"Starry-Go-Round",dept:"unit"},{title:"comic cosmic",dept:"unit"},{title:"ミラーボール・ラブ",dept:"unit"},{title:"Unlock Starbeat",dept:"unit"},{title:"かぼちゃ姫",dept:"unit"},{title:"トロピカルガール",dept:"unit"},{title:"New bright stars",dept:"unit"},{title:"悠久星涼",dept:"unit"},{title:"Come to you",dept:"unit"},{title:"スターライトステージ",dept:"unit"},{title:"もしも「カワイイ」が世界からなくなっても",dept:"unit"},{title:"恒久のユニバース",dept:"unit"},{title:"Neon Sphere",dept:"unit"},{title:"クロス×オーバー！",dept:"unit"},{title:"Poppin' para Pong!",dept:"unit"},{title:"Cookie Dough",dept:"unit"}
-];
+    // ★どんな記号や改行があっても絶対にエラーにならない安全な読み込み方式★
+    const RAW_DATA = `
+Never say never|solo
+あんずのうた|solo
+ショコラ・ティアラ|solo
+こいかぜ|solo
+DOKIDOKIリズム|solo
+華蕾夢ミル狂詩曲〜魂ノ導〜|solo
+おねだり Shall We 〜?|solo
+ましゅまろ☆キッス|solo
+TOKIMEKIエスカレート|solo
+S(mile)ING!|solo
+Naked Romance|solo
+Twilight Sky|solo
+アップルパイ・プリンセス|solo
+Angel Breeze|solo
+ミツボシ☆☆★|solo
+お願い! シンデレラ|unit
+熱血乙女A|solo
+Romantic Now|solo
+メルヘンデビュー!|solo
+ヴィーナスシンドローム|solo
+To my darling…|solo
+輝く世界の魔法|unit
+エヴリデイドリーム|solo
+小さな恋の密室事件|solo
+風色メロディ|solo
+You're stars shine on me|solo
+お散歩カメラ|solo
+毒茸伝説|solo
+2nd SIDE|solo
+薄荷 -ハッカ-|solo
+花簪 HANAKANZASHI|solo
+ミラクルテレパシー|solo
+We're the friends!|unit
+メッセージ|unit
+Bright Blue|solo
+気持ちいいよね 一等賞！|solo
+き・ま・ぐ・れ☆Cafe au lait!|solo
+Hotel Moonside|solo
+みんなのきもち|solo
+Absolute NIne|unit
+つぼみ|unit
+in fact|solo
+Can't stop!!|solo
+秘密のトワレ|solo
+青の一番星|solo
+ラヴィアンローズ|solo
+Radio Happy|solo
+恋色エナジー|solo
+共鳴世界の存在論|solo
+lilac time|solo
+恋のHamburg♪|solo
+Take me☆Take you|unit
+キミのそばでずっと|unit
+EVERMORE|unit
+追い風Running|solo
+One Life|solo
+祈りの花|solo
+恋が咲く季節|unit
+always|unit
+楽園|solo
+Last Kiss|solo
+おんなの道は星の道|solo
+Trust me|unit
+君への詩|unit
+谷の底で咲く花は|solo
+もりのくにから|solo
+しゅがーはぁと☆レボリューション|solo
+夢をのぞいたら|unit
+Sun! High! Gold!|unit
+Claw My Heart|solo
+あらかねの器|solo
+OTAHEN アンセム|solo
+Never ends|unit
+Brand new!|unit
+Beat of the Night|solo
+＃HE4DSHOT|solo
+14平米にスーベニア|solo
+EVERLASTING|unit
+キセキの証|unit
+Let's Sail Away!!!|unit
+ココカラミライヘ！|unit
+トキメキは赤くて甘い|solo
+Packing Her Favorite|solo
+ソウソウ|solo
+セレブレイト・スターレイル|solo
+ノーチラスソナー -Nautilus Sonar-|solo
+サイン・オブ・ホープ|solo
+Dreamy Anniversary|unit
+Next Chapter|unit
+パジャマジャマ|unit
+この恋の解を答えなさい|unit
+WINTER and WINDOW|unit
+Clock Hands|solo
+にんぎょひめ練習中！|solo
+あの子が街に来なサンタ|solo
+Numberless|solo
+メサイア|solo
+千夜一夜|solo
+HOURGLASS|unit
+Nation Blue|unit
+Orange Sapphire|unit
+アタシポンコツアンドロイド|unit
+ススメ☆オトメ ～jewel parade～|unit
+オルゴールの小箱|unit
+絶対特権主張しますっ！|unit
+パステルピンクな恋|unit
+ゴキゲンParty Night|unit
+明日また会えるよね|unit
+きみにいっぱい☆|unit
+咲いてJewel|unit
+Near to You|unit
+チョコレート？レモネード？どっち??|unit
+認めてくれなくたっていいよ|unit
+Starry Night|unit
+熱情エナモラル|unit
+はにかみdays|solo
+AnemoneStar|solo
+ステップ！|solo
+ニャンと☆スペクタクル|solo
+SUPER LOVE☆|solo
+NUDIE★|solo
+空と風と恋のワルツ|solo
+Sparkling Girl|solo
+おかしな国のおかし屋さん|solo
+Bloody Festa|solo
+青空リレーション|solo
+PANDEMIC ALONE|solo
+にょわにょわーるど☆|solo
+cherry*merry*cherry|solo
+スローライフ・ファンタジー|solo
+Frozen Tears|solo
+メルヘン∞メタモルフォーゼ！|solo
+薄紅|solo
+たくさん！|solo
+Neo Beautiful Pain|solo
+マイ・スイート・ハネムーン|solo
+わたぐも|solo
+サイキック！ぱーりーないと☆|solo
+フレデリカ、猫やめるよ|solo
+Dreaming of you|solo
+Voyage|solo
+みなぎれ！ボボボンバー|solo
+PROUST EFFECT|solo
+if|solo
+踊りまくろ☆ダンシング・ナイト|solo
+銀河図書館|solo
+アツアツ♪マカロニグラタン|solo
+Private Sign|solo
+Dear My Dreamers|solo
+ハピガ！|solo
+花のことば|solo
+ヒトトキトキメキ|solo
+夢幻ノ救憐唱 ～堕チル星ノ調ベ～|solo
+to you for me|solo
+反逆的同一性 -Rebellion Identity-|solo
+愛の讃歌|solo
+おねえちゃんデスコ|solo
+ヒカリ→シンコキュウ→ミライ|solo
+サニードロップ|solo
+Blessing|solo
+銀のイルカと熱い風|unit
+とんでいっちゃいたいの|unit
+夏恋 -NATSU KOI-|unit
+CoCo夏夏夏 Holiday|unit
+秋風に手を振って|unit
+Halloween♥Code|unit
+さよならアンドロメダ|unit
+空想探査計画|unit
+ツインテールの風|unit
+White again|unit
+Frost|unit
+冬空プレシャス|unit
+桜の風|unit
+HARURUNRUN|unit
+未完成の歴史|unit
+Spring Screaming|unit
+不埒なCANVAS|unit
+印象|unit
+躍るFLAGSHIP|unit
+Athanasia|unit
+イケナイGO AHEAD|unit
+Driving My Way|unit
+ずるじゃん|solo
+日々あどべんちゃーなのでしてー|solo
+Myself|solo
+純情接近STORY|solo
+Reflective illumination night|solo
+ハンドメイドスマイル|solo
+DELIGHT|solo
+Arrowhead|solo
+Bullet Ride|solo
+ネコドル☆オーバー・ザ・ワールド|solo
+大阪タコちゃんラブちゃん|solo
+WET|solo
+なみだのくに|solo
+Little More|solo
+読んで！甘辛Script|solo
+碧空ノ一路|solo
+DYNAMITE FEVER MEGAMIX|solo
+青春のWanna!|solo
+Merry Warm Bodies|solo
+Darkness|solo
+Cosmo Cosme|solo
+さいきっく☆うぉんちゅー！|solo
+Coffret Comet|solo
+ひだまりの中で|solo
+そのままで|solo
+シンデレラNo.1|unit
+ROSE ～禁じられた愛～|unit
+大好きのブーケ|unit
+すりーぷすきっぷ|unit
+Virgin Love|unit
+炎の華|solo
+LOVE☆ハズカム|solo
+ドレミファクトリー！|unit
+あこがれステッチ|solo
+ひまわりマークをさがせ！|solo
+GEMSTONE|solo
+Star!!|unit
+夕映えプレゼント|unit
+Memories|unit
+できたてEvo! Revo! Generation!|unit
+-LEGNE- 仇なす剣 光の旋律|solo
+Happy×2 Days|unit
+LET'S GO HAPPY!!|unit
+ØωØver!!|unit
+GOIN'!!!|unit
+Shine!!|unit
+夢色ハーモニー|unit
+私色ギフト|unit
+Heart Voice|unit
+Wonder goes on!!|unit
+Rockin' Emotion|solo
+この空の下|unit
+Trancing Pulse|unit
+Nebula Sky|solo
+心もよう|unit
+流れ星キセキ|unit
+M@GIC☆|unit
+Nocturne|unit
+shabon song|unit
+あいくるしい|unit
+Lunatic Show|unit
+Flip Flop|unit
+青空エール|unit
+STORY|unit
+キラッ！満開スマイル|unit
+エチュードは1曲だけ|unit
+SUN♡FLOWER|unit
+きらりんロボのテーマ|solo
+Blooming Days|unit
+秋めいて Ding Dong Dang!|unit
+Snow＊Love|unit
+いとしーさー♥|unit
+なつっこ音頭|unit
+さよならアロハ|unit
+Dreaming Star|solo
+きゅん・きゅん・まっくす|unit
+Max Beat|unit
+TAKAMARI☆CLIMAXXX!!!!!|unit
+Sing the Prologue♪|unit
+春恋フレーム|solo
+私色のプレリュード|solo
+世界滅亡 or KISS|solo
+ダイアモンド・アテンション|unit
+オヤマトペ♪|solo
+弾丸サバイバー|solo
+Shinobi 4.0 忍者のすゝめ|solo
+君のステージ衣装、本当は...|unit
+プライスレス ドーナッCyu♡|solo
+思い出じゃない今日を|solo
+初夢をあなたと|solo
+Life is HaRMONY|unit
+Milky Mode|solo
+泡沫のアイオーン|solo
+満願成就♪巫女の神頼み！|solo
+ぴにゃこら太絵かき歌|solo
+オウムアムアに幸運を|unit
+Shine In The Sky☆|unit
+よりみちリトルスター|unit
+Nightwear|unit
+ACE|solo
+アイム・ア・リトル・プリンセス ～お星さまにお願い～|solo
+アタシガルール|solo
+ゼロトゥワン!!|unit
+グッデイ・グッナイ|unit
+キラメキ☆|unit
+とくとく……とく……|solo
+おめざめめーめー|solo
+とどけ！ アイドル|unit
+Snow Wings|unit
+Tulip|unit
+ハイファイ☆デイズ|unit
+生存本能ヴァルキュリア|unit
+純情Midnight伝説|unit
+Love∞Destiny|unit
+サマカニ!!|unit
+BEYOND THE STARLIGHT|unit
+ラブレター|unit
+Jet to the Future|unit
+あんきら！？狂騒曲|unit
+命燃やして恋せよ乙女|unit
+Sweet Witches' Night 〜6人目はだぁれ〜|unit
+情熱ファンファンファーレ|unit
+桜の頃|unit
+∀NSWER|unit
+Nothing but You|unit
+モーレツ★世直しギルティ！|unit
+With Love|unit
+リトルリドル|unit
+Kawaii make MY day!|unit
+双翼の独奏歌|unit
+イリュージョニスタ！|unit
+Twin☆くるっ★テール|unit
+Trinity Field|unit
+Happy New Yeah!|unit
+美に入り彩を穿つ|unit
+Vast world|unit
+凸凹スピードスター|unit
+クレイジークレイジー|unit
+ガールズ・イン・ザ・フロンティア|unit
+Pretty Liar|unit
+アンデッド・ダンスロック|unit
+Sunshine See May|unit
+Palette|unit
+義勇忍侠花吹雪|unit
+Needle Light|unit
+Fascinate|unit
+O-Ku-Ri-Mo-No Sunday!|unit
+無重力シャトル|unit
+バベル|unit
+TRUE COLORS|unit
+ステップ&スキップ|unit
+Gossip Club|unit
+Secret Daybreak|unit
+ギュっとMilky Way|unit
+幸せの法則 ～ルール～|unit
+Gaze and Gaze|unit
+輝け！ビートシューター|unit
+Great Journey|unit
+オタク is LOVE!|unit
+ほほえみDiary|unit
+太陽の絵の具箱|unit
+Joker|unit
+ヒーローヴァーサスレイナンジョー|unit
+Go Just Go!|unit
+オレンジタイム|unit
+THE VILLAIN’S NIGHT|unit
+Wish you Happiness!!|unit
+EVIL LIVE|unit
+Just Us Justice|unit
+Hungry Bambi|unit
+Home Sweet Home|unit
+パ・リ・ラ|unit
+Secret Mirage|unit
+レッド・ソール|unit
+星環世界|unit
+Drastic Melody|unit
+堕ちる果実|unit
+Demolish|unit
+ストリート・ランウェイ|unit
+ラビューダ♡トライアングル|unit
+まほうのまくら|unit
+メモリーブロッサム|unit
+No One Knows|unit
+チカラ！イズ！ぱわー！！|unit
+ささのはに、うたかたに。|unit
+サマーサイダー|unit
+ギョーてん！しーわーるど！|unit
+廻談詣り|unit
+MOTTO!|unit
+UNIQU3 VOICES!!!|unit
+ダンシング・デッド|unit
+Majoram Therapie|unit
+ハートボイルドウォーズ|unit
+Isosceles|unit
+N.O.R.〜Notes of Revolution〜革命についての覚書|unit
+ミライコンパス|unit
+さやけき花の生命に|unit
+全開!ミラクルアドベンチャー!|unit
+Night Time Wander|unit
+ノートの中のテラリウム|unit
+無限L∞PだLOVE♡|unit
+Hardcore Toyworld|unit
+HALLOWEEN GAME|unit
+D-ark L-ily's Grin|unit
+Teeenage☆Groovin‘|unit
+ワタシ御伽ばなシ|unit
+ミステリーハート|unit
+スバル|unit
+書きかけのラブレター|unit
+ジュビリー|unit
+神様！絶対だよ|unit
+アッパレ♪Mahara★Japaaan!|unit
+流星浪漫|unit
+Enishi|unit
+バラカストーリア ～月と太陽に祝福を～|unit
+モラトリアム|unit
+Fantasia for the Girls|unit
+Fin[e]～美しき終焉～|unit
+EPHEMERAL AЯROW|unit
+We wish your smile|unit
+スマイルファンタジー|unit
+イーリャンサンキュー|unit
+禍魂朧夜|unit
+Morgana|unit
+オトメゴコロ更新中|unit
+がおちゅー♪さふぁりぱーく！|unit
+EVERAFTER|unit
+Yes! Party Time!!|unit
+でれぱDEないと|unit
+でれぱれ～ど|unit
+Advance|unit
+でれぱ音頭|unit
+デレぱにぱにック|unit
+デレパノココロ|unit
+デレパの神曲|unit
+でれぱ 拾年の宴|unit
+Treasure☆|unit
+Serendipity Parade!!!|unit
+Stage bye Stage|unit
+スパイスパラダイス|unit
+Starry-Go-Round|unit
+comic cosmic|unit
+ミラーボール・ラブ|unit
+Unlock Starbeat|unit
+かぼちゃ姫|unit
+トロピカルガール|unit
+New bright stars|unit
+悠久星涼|unit
+Come to you|unit
+スターライトステージ|unit
+もしも「カワイイ」が世界からなくなっても|unit
+恒久のユニバース|unit
+Neon Sphere|unit
+クロス×オーバー！|unit
+Poppin' para Pong!|unit
+Cookie Dough|unit
+`;
+    const ALL_SONGS = RAW_DATA.trim().split("\n").map(line => {
+      const [title, dept] = line.split("|");
+      return { title: title.trim(), dept: dept.trim() };
+    });
+
   </script>
 
   <!-- 2つ目のscript：プログラム本体 -->

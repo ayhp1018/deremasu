@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>デレマス楽曲 部門別＆最終決戦ソート</title>
+<style>
+  body { font-family: "Helvetica Neue", Arial, sans-serif; text-align: center; padding: 15px; background: #f0f4f8; color: #333; margin: 0; }
+  .container { max-width: 600px; margin: 10px auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  h1 { font-size: 20px; color: #1a5276; margin-top: 0; }
+  h2 { font-size: 18px; margin-top: 0; }
+  .dept-card { display: flex; gap: 8px; margin: 10px 0; }
+  .dept-btn { flex: 1; padding: 14px; font-size: 15px; font-weight: bold; cursor: pointer; border: 2px solid #3498db; background: #fff; border-radius: 8px; transition: 0.15s; text-align: left; }
+  .dept-btn:hover { background: #ebf5fb; }
+  .dept-btn.done { border-color: #2ecc71; background: #eafaf1; }
+  .view-btn { padding: 0 14px; font-size: 13px; font-weight: bold; cursor: pointer; border: 2px solid #95a5a6; background: #f8f9f9; border-radius: 8px; color: #555; }
+  .final-btn { width: 100%; padding: 16px; margin-top: 20px; font-size: 16px; font-weight: bold; border-radius: 8px; border: 2px solid #e74c3c; background: #fdedec; color: #c0392b; cursor: pointer; }
+  .final-btn:disabled { border-color: #ccc; background: #eee; color: #999; cursor: not-allowed; }
+  .progress-bar { width: 100%; height: 10px; background: #e0e0e0; border-radius: 5px; margin: 10px 0; overflow: hidden; }
+  .progress-fill { height: 100%; background: #3498db; width: 0%; transition: width 0.2s; }
+  .guide { font-size: 17px; font-weight: bold; margin: 12px 0; min-height: 26px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+  .song-btn {
+    position: relative; padding: 28px 10px; font-size: 14px; font-weight: bold; cursor: pointer;
+    background: #fff; border: 2px solid #bdc3c7; border-radius: 10px; min-height: 85px; transition: 0.15s;
+    display: flex; align-items: center; justify-content: center; word-break: break-word;
+  }
+  .song-btn.rank-1 { border-color: #f1c40f; background: #fef9e7; box-shadow: 0 0 0 2px #f1c40f; }
+  .song-btn.rank-1::after {
+    content: "👑 1位"; position: absolute; top: 5px; left: 6px;
+    background: #f1c40f; color: #333; font-size: 11px; padding: 2px 6px; border-radius: 4px;
+  }
+  ol { text-align: left; padding-left: 28px; max-height: 60vh; overflow-y: auto; border-top: 1px solid #eee; border-bottom: 1px solid #eee; }
+  li { padding: 8px 4px; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+  li.top-cut { background: #fffdf0; font-weight: bold; }
+  .sub-btn { margin-top: 15px; padding: 10px 20px; font-size: 14px; cursor: pointer; border-radius: 6px; border: 1px solid #ccc; background: #fff; }
+</style>
+</head>
+<body>
+
+  <div id="menu-screen" class="container">
+    <h1>デレマス楽曲 部門別＆最終決戦ソート</h1>
+    <p style="font-size: 13px; color: #666;">各部門（2位まで選ぶ高速方式）を完了すると、各部門トップ15による最終決戦（厳密ソート）が解放されます。</p>
+    <div id="error-box" style="color:red; font-size:13px; font-weight:bold;"></div>
+    <div id="dept-list"></div>
+    <button id="final-btn" class="final-btn" onclick="startFinal()" disabled>🔥 全部門トップ15 最終決戦を始める</button>
+    <div id="final-view-area" style="margin-top: 10px;"></div>
+    <div style="margin-top: 25px; border-top: 1px solid #eee; padding-top: 15px;">
+      <button onclick="resetAllData()" style="font-size: 12px; color: #888; background: none; border: none; text-decoration: underline; cursor: pointer;">すべての保存データをリセットする</button>
+    </div>
+  </div>
+
+  <div id="sort-screen" class="container" style="display:none;">
+    <h2 id="sort-title">部門名</h2>
+    <div id="status-text" style="font-size: 13px; color: #666;">進行状況</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="guide" id="guide-text"></div>
+    <div class="grid" id="choices"></div>
+    <button class="sub-btn" onclick="backToMenu()">中断してメニューへ戻る</button>
+  </div>
+
+  <div id="result-screen" class="container" style="display:none;">
+    <h2 id="result-title">結果発表</h2>
+    <p id="result-note" style="font-size: 12px; color: #e67e22;"></p>
+    <ol id="ranking-list"></ol>
+    <button class="dept-btn" style="width:100%; text-align:center; margin-top:15px;" onclick="backToMenu()">メニューへ戻る</button>
+  </div>
+
+  <!-- 1つ目のscript：データ専用（エラーが起きても本体に影響しないように分離） -->
+  <script>
+    window.onerror = function(msg, url, line) {
+      document.getElementById("error-box").innerText = "エラー発生(" + line + "行目): " + msg;
+    };
+
+const ALL_SONGS = [
+{title:"Never say never",dept:"solo"},{title:"あんずのうた",dept:"solo"},{title:"ショコラ・ティアラ",dept:"solo"},{title:"こいかぜ",dept:"solo"},{title:"DOKIDOKIリズム",dept:"solo"},{title:"華蕾夢ミル狂詩曲〜魂ノ導〜",dept:"solo"},{title:"おねだり Shall We 〜?",dept:"solo"},{title:"ましゅまろ☆キッス",dept:"solo"},{title:"TOKIMEKIエスカレート",dept:"solo"},{title:"S(mile)ING!",dept:"solo"},{title:"Naked Romance",dept:"solo"},{title:"Twilight Sky",dept:"solo"},{title:"アップルパイ・プリンセス",dept:"solo"},{title:"Angel Breeze",dept:"solo"},{title:"ミツボシ☆☆★",dept:"solo"},{title:"お願い! シンデレラ",dept:"unit"},{title:"熱血乙女A",dept:"solo"},{title:"Romantic Now",dept:"solo"},{title:"メルヘンデビュー!",dept:"solo"},{title:"ヴィーナスシンドローム",dept:"solo"},{title:"To my darling…",dept:"solo"},{title:"輝く世界の魔法",dept:"unit"},{title:"エヴリデイドリーム",dept:"solo"},{title:"小さな恋の密室事件",dept:"solo"},{title:"風色メロディ",dept:"solo"},{title:"You're stars shine on me",dept:"solo"},{title:"お散歩カメラ",dept:"solo"},{title:"毒茸伝説",dept:"solo"},{title:"2nd SIDE",dept:"solo"},{title:"薄荷 -ハッカ-",dept:"solo"},{title:"花簪 HANAKANZASHI",dept:"solo"},{title:"ミラクルテレパシー",dept:"solo"},{title:"We're the friends!",dept:"unit"},{title:"メッセージ",dept:"unit"},{title:"Bright Blue",dept:"solo"},{title:"気持ちいいよね 一等賞！",dept:"solo"},{title:"き・ま・ぐ・れ☆Cafe au lait!",dept:"solo"},{title:"Hotel Moonside",dept:"solo"},{title:"みんなのきもち",dept:"solo"},{title:"Absolute NIne",dept:"unit"},{title:"つぼみ",dept:"unit"},{title:"in fact",dept:"solo"},{title:"Can't stop!!",dept:"solo"},{title:"秘密のトワレ",dept:"solo"},{title:"青の一番星",dept:"solo"},{title:"ラヴィアンローズ",dept:"solo"},{title:"Radio Happy",dept:"solo"},{title:"恋色エナジー",dept:"solo"},{title:"共鳴世界の存在論",dept:"solo"},{title:"lilac time",dept:"solo"},{title:"恋のHamburg♪",dept:"solo"},{title:"Take me☆Take you",dept:"unit"},{title:"キミのそばでずっと",dept:"unit"},{title:"EVERMORE",dept:"unit"},{title:"追い風Running",dept:"solo"},{title:"One Life",dept:"solo"},{title:"祈りの花",dept:"solo"},{title:"恋が咲く季節",dept:"unit"},{title:"always",dept:"unit"},{title:"楽園",dept:"solo"},{title:"Last Kiss",dept:"solo"},{title:"おんなの道は星の道",dept:"solo"},{title:"Trust me",dept:"unit"},{title:"君への詩",dept:"unit"},{title:"谷の底で咲く花は",dept:"solo"},{title:"もりのくにから",dept:"solo"},{title:"しゅがーはぁと☆レボリューション",dept:"solo"},{title:"夢をのぞいたら",dept:"unit"},{title:"Sun! High! Gold!",dept:"unit"},{title:"Claw My Heart",dept:"solo"},{title:"あらかねの器",dept:"solo"},{title:"OTAHEN アンセム",dept:"solo"},{title:"Never ends",dept:"unit"},{title:"Brand new!",dept:"unit"},{title:"Beat of the Night",dept:"solo"},{title:"＃HE4DSHOT",dept:"solo"},{title:"14平米にスーベニア",dept:"solo"},{title:"EVERLASTING",dept:"unit"},{title:"キセキの証",dept:"unit"},{title:"Let's Sail Away!!!",dept:"unit"},{title:"ココカラミライヘ！",dept:"unit"},{title:"トキメキは赤くて甘い",dept:"solo"},{title:"Packing Her Favorite",dept:"solo"},{title:"ソウソウ",dept:"solo"},{title:"セレブレイト・スターレイル",dept:"solo"},{title:"ノーチラスソナー -Nautilus Sonar-",dept:"solo"},{title:"サイン・オブ・ホープ",dept:"solo"},{title:"Dreamy Anniversary",dept:"unit"},{title:"Next Chapter",dept:"unit"},{title:"パジャマジャマ",dept:"unit"},{title:"この恋の解を答えなさい",dept:"unit"},{title:"WINTER and WINDOW",dept:"unit"},{title:"Clock Hands",dept:"solo"},{title:"にんぎょひめ練習中！",dept:"solo"},{title:"あの子が街に来なサンタ",dept:"solo"},{title:"Numberless",dept:"solo"},{title:"メサイア",dept:"solo"},{title:"千夜一夜",dept:"solo"},{title:"HOURGLASS",dept:"unit"},{title:"Nation Blue",dept:"unit"},{title:"Orange Sapphire",dept:"unit"},{title:"アタシポンコツアンドロイド",dept:"unit"},{title:"ススメ☆オトメ ～jewel parade～",dept:"unit"},{title:"オルゴールの小箱",dept:"unit"},{title:"絶対特権主張しますっ！",dept:"unit"},{title:"パステルピンクな恋",dept:"unit"},{title:"ゴキゲンParty Night",dept:"unit"},{title:"明日また会えるよね",dept:"unit"},{title:"きみにいっぱい☆",dept:"unit"},{title:"咲いてJewel",dept:"unit"},{title:"Near to You",dept:"unit"},{title:"チョコレート？レモネード？どっち??",dept:"unit"},{title:"認めてくれなくたっていいよ",dept:"unit"},{title:"Starry Night",dept:"unit"},{title:"熱情エナモラル",dept:"unit"},{title:"はにかみdays",dept:"solo"},{title:"AnemoneStar",dept:"solo"},{title:"ステップ！",dept:"solo"},{title:"ニャンと☆スペクタクル",dept:"solo"},{title:"SUPER LOVE☆",dept:"solo"},{title:"NUDIE★",dept:"solo"},{title:"空と風と恋のワルツ",dept:"solo"},{title:"Sparkling Girl",dept:"solo"},{title:"おかしな国のおかし屋さん",dept:"solo"},{title:"Bloody Festa",dept:"solo"},{title:"青空リレーション",dept:"solo"},{title:"PANDEMIC ALONE",dept:"solo"},{title:"にょわにょわーるど☆",dept:"solo"},{title:"cherrymerrycherry",dept:"solo"},{title:"スローライフ・ファンタジー",dept:"solo"},{title:"Frozen Tears",dept:"solo"},{title:"メルヘン∞メタモルフォーゼ！",dept:"solo"},{title:"薄紅",dept:"solo"},{title:"たくさん！",dept:"solo"},{title:"Neo Beautiful Pain",dept:"solo"},{title:"マイ・スイート・ハネムーン",dept:"solo"},{title:"わたぐも",dept:"solo"},{title:"サイキック！ぱーりーないと☆",dept:"solo"},{title:"フレデリカ、猫やめるよ",dept:"solo"},{title:"Dreaming of you",dept:"solo"},{title:"Voyage",dept:"solo"},{title:"みなぎれ！ボボボンバー",dept:"solo"},{title:"PROUST EFFECT",dept:"solo"},{title:"if",dept:"solo"},{title:"踊りまくろ☆ダンシング・ナイト",dept:"solo"},{title:"銀河図書館",dept:"solo"},{title:"アツアツ♪マカロニグラタン",dept:"solo"},{title:"Private Sign",dept:"solo"},{title:"Dear My Dreamers",dept:"solo"},{title:"ハピガ！",dept:"solo"},{title:"花のことば",dept:"solo"},{title:"ヒトトキトキメキ",dept:"solo"},{title:"夢幻ノ救憐唱 ～堕チル星ノ調ベ～",dept:"solo"},{title:"to you for me",dept:"solo"},{title:"反逆的同一性 -Rebellion Identity-",dept:"solo"},{title:"愛の讃歌",dept:"solo"},{title:"おねえちゃんデスコ",dept:"solo"},{title:"ヒカリ→シンコキュウ→ミライ",dept:"solo"},{title:"サニードロップ",dept:"solo"},{title:"Blessing",dept:"solo"},{title:"銀のイルカと熱い風",dept:"unit"},{title:"とんでいっちゃいたいの",dept:"unit"},{title:"夏恋 -NATSU KOI-",dept:"unit"},{title:"CoCo夏夏夏 Holiday",dept:"unit"},{title:"秋風に手を振って",dept:"unit"},{title:"Halloween♥Code",dept:"unit"},{title:"さよならアンドロメダ",dept:"unit"},{title:"空想探査計画",dept:"unit"},{title:"ツインテールの風",dept:"unit"},{title:"White again",dept:"unit"},{title:"Frost",dept:"unit"},{title:"冬空プレシャス",dept:"unit"},{title:"桜の風",dept:"unit"},{title:"HARURUNRUN",dept:"unit"},{title:"未完成の歴史",dept:"unit"},{title:"Spring Screaming",dept:"unit"},{title:"不埒なCANVAS",dept:"unit"},{title:"印象",dept:"unit"},{title:"躍るFLAGSHIP",dept:"unit"},{title:"Athanasia",dept:"unit"},{title:"イケナイGO AHEAD",dept:"unit"},{title:"Driving My Way",dept:"unit"},{title:"ずるじゃん",dept:"solo"},{title:"日々あどべんちゃーなのでしてー",dept:"solo"},{title:"Myself",dept:"solo"},{title:"純情接近STORY",dept:"solo"},{title:"Reflective illumination night",dept:"solo"},{title:"ハンドメイドスマイル",dept:"solo"},{title:"DELIGHT",dept:"solo"},{title:"Arrowhead",dept:"solo"},{title:"Bullet Ride",dept:"solo"},{title:"ネコドル☆オーバー・ザ・ワールド",dept:"solo"},{title:"大阪タコちゃんラブちゃん",dept:"solo"},{title:"WET",dept:"solo"},{title:"なみだのくに",dept:"solo"},{title:"Little More",dept:"solo"},{title:"読んで！甘辛Script",dept:"solo"},{title:"碧空ノ一路",dept:"solo"},{title:"DYNAMITE FEVER MEGAMIX",dept:"solo"},{title:"青春のWanna!",dept:"solo"},{title:"Merry Warm Bodies",dept:"solo"},{title:"Darkness",dept:"solo"},{title:"Cosmo Cosme",dept:"solo"},{title:"さいきっく☆うぉんちゅー！",dept:"solo"},{title:"Coffret Comet",dept:"solo"},{title:"ひだまりの中で",dept:"solo"},{title:"そのままで",dept:"solo"},{title:"シンデレラNo.1",dept:"unit"},{title:"ROSE ～禁じられた愛～",dept:"unit"},{title:"大好きのブーケ",dept:"unit"},{title:"すりーぷすきっぷ",dept:"unit"},{title:"Virgin Love",dept:"unit"},{title:"炎の華",dept:"solo"},{title:"LOVE☆ハズカム",dept:"solo"},{title:"ドレミファクトリー！",dept:"unit"},{title:"あこがれステッチ",dept:"solo"},{title:"ひまわりマークをさがせ！",dept:"solo"},{title:"GEMSTONE",dept:"solo"},{title:"Star!!",dept:"unit"},{title:"夕映えプレゼント",dept:"unit"},{title:"Memories",dept:"unit"},{title:"できたてEvo! Revo! Generation!",dept:"unit"},{title:"-LEGNE- 仇なす剣 光の旋律",dept:"solo"},{title:"Happy×2 Days",dept:"unit"},{title:"LET'S GO HAPPY!!",dept:"unit"},{title:"ØωØver!!",dept:"unit"},{title:"GOIN'!!!",dept:"unit"},{title:"Shine!!",dept:"unit"},{title:"夢色ハーモニー",dept:"unit"},{title:"私色ギフト",dept:"unit"},{title:"Heart Voice",dept:"unit"},{title:"Wonder goes on!!",dept:"unit"},{title:"Rockin' Emotion",dept:"solo"},{title:"この空の下",dept:"unit"},{title:"Trancing Pulse",dept:"unit"},{title:"Nebula Sky",dept:"solo"},{title:"心もよう",dept:"unit"},{title:"流れ星キセキ",dept:"unit"},{title:"M@GIC☆",dept:"unit"},{title:"Nocturne",dept:"unit"},{title:"shabon song",dept:"unit"},{title:"あいくるしい",dept:"unit"},{title:"Lunatic Show",dept:"unit"},{title:"Flip Flop",dept:"unit"},{title:"青空エール",dept:"unit"},{title:"STORY",dept:"unit"},{title:"キラッ！満開スマイル",dept:"unit"},{title:"エチュードは1曲だけ",dept:"unit"},{title:"SUN♡FLOWER",dept:"unit"},{title:"きらりんロボのテーマ",dept:"solo"},{title:"Blooming Days",dept:"unit"},{title:"秋めいて Ding Dong Dang!",dept:"unit"},{title:"Snow＊Love",dept:"unit"},{title:"いとしーさー♥",dept:"unit"},{title:"なつっこ音頭",dept:"unit"},{title:"さよならアロハ",dept:"unit"},{title:"Dreaming Star",dept:"solo"},{title:"きゅん・きゅん・まっくす",dept:"unit"},{title:"Max Beat",dept:"unit"},{title:"TAKAMARI☆CLIMAXXX!!!!!",dept:"unit"},{title:"Sing the Prologue♪",dept:"unit"},{title:"春恋フレーム",dept:"solo"},{title:"私色のプレリュード",dept:"solo"},{title:"世界滅亡 or KISS",dept:"solo"},{title:"ダイアモンド・アテンション",dept:"unit"},{title:"オヤマトペ♪",dept:"solo"},{title:"弾丸サバイバー",dept:"solo"},{title:"Shinobi 4.0 忍者のすゝめ",dept:"solo"},{title:"君のステージ衣装、本当は...",dept:"unit"},{title:"プライスレス ドーナッCyu♡",dept:"solo"},{title:"思い出じゃない今日を",dept:"solo"},{title:"初夢をあなたと",dept:"solo"},{title:"Life is HaRMONY",dept:"unit"},{title:"Milky Mode",dept:"solo"},{title:"泡沫のアイオーン",dept:"solo"},{title:"満願成就♪巫女の神頼み！",dept:"solo"},{title:"ぴにゃこら太絵かき歌",dept:"solo"},{title:"オウムアムアに幸運を",dept:"unit"},{title:"Shine In The Sky☆",dept:"unit"},{title:"よりみちリトルスター",dept:"unit"},{title:"Nightwear",dept:"unit"},{title:"ACE",dept:"solo"},{title:"アイム・ア・リトル・プリンセス ～お星さまにお願い～",dept:"solo"},{title:"アタシガルール",dept:"solo"},{title:"ゼロトゥワン!!",dept:"unit"},{title:"グッデイ・グッナイ",dept:"unit"},{title:"キラメキ☆",dept:"unit"},{title:"とくとく……とく……",dept:"solo"},{title:"おめざめめーめー",dept:"solo"},{title:"とどけ！ アイドル",dept:"unit"},{title:"Snow Wings",dept:"unit"},{title:"Tulip",dept:"unit"},{title:"ハイファイ☆デイズ",dept:"unit"},{title:"生存本能ヴァルキュリア",dept:"unit"},{title:"純情Midnight伝説",dept:"unit"},{title:"Love∞Destiny",dept:"unit"},{title:"サマカニ!!",dept:"unit"},{title:"BEYOND THE STARLIGHT",dept:"unit"},{title:"ラブレター",dept:"unit"},{title:"Jet to the Future",dept
+:"unit"},{title:"あんきら！？狂騒曲",dept:"unit"},{title:"命燃やして恋せよ乙女",dept:"unit"},{title:"Sweet Witches' Night 〜6人目はだぁれ〜",dept:"unit"},{title:"情熱ファンファンファーレ",dept:"unit"},{title:"桜の頃",dept:"unit"},{title:"∀NSWER",dept:"unit"},{title:"Nothing but You",dept:"unit"},{title:"モーレツ★世直しギルティ！",dept:"unit"},{title:"With Love",dept:"unit"},{title:"リトルリドル",dept:"unit"},{title:"Kawaii make MY day!",dept:"unit"},{title:"双翼の独奏歌",dept:"unit"},{title:"イリュージョニスタ！",dept:"unit"},{title:"Twin☆くるっ★テール",dept:"unit"},{title:"Trinity Field",dept:"unit"},{title:"Happy New Yeah!",dept:"unit"},{title:"美に入り彩を穿つ",dept:"unit"},{title:"Vast world",dept:"unit"},{title:"凸凹スピードスター",dept:"unit"},{title:"クレイジークレイジー",dept:"unit"},{title:"ガールズ・イン・ザ・フロンティア",dept:"unit"},{title:"Pretty Liar",dept:"unit"},{title:"アンデッド・ダンスロック",dept:"unit"},{title:"Sunshine See May",dept:"unit"},{title:"Palette",dept:"unit"},{title:"義勇忍侠花吹雪",dept:"unit"},{title:"Needle Light",dept:"unit"},{title:"Fascinate",dept:"unit"},{title:"O-Ku-Ri-Mo-No Sunday!",dept:"unit"},{title:"無重力シャトル",dept:"unit"},{title:"バベル",dept:"unit"},{title:"TRUE COLORS",dept:"unit"},{title:"ステップ&スキップ",dept:"unit"},{title:"Gossip Club",dept:"unit"},{title:"Secret Daybreak",dept:"unit"},{title:"ギュっとMilky Way",dept:"unit"},{title:"幸せの法則 ～ルール～",dept:"unit"},{title:"Gaze and Gaze",dept:"unit"},{title:"輝け！ビートシューター",dept:"unit"},{title:"Great Journey",dept:"unit"},{title:"オタク is LOVE!",dept:"unit"},{title:"ほほえみDiary",dept:"unit"},{title:"太陽の絵の具箱",dept:"unit"},{title:"Joker",dept:"unit"},{title:"ヒーローヴァーサスレイナンジョー",dept:"unit"},{title:"Go Just Go!",dept:"unit"},{title:"オレンジタイム",dept:"unit"},{title:"THE VILLAIN’S NIGHT",dept:"unit"},{title:"Wish you Happiness!!",dept:"unit"},{title:"EVIL LIVE",dept:"unit"},{title:"Just Us Justice",dept:"unit"},{title:"Hungry Bambi",dept:"unit"},{title:"Home Sweet Home",dept:"unit"},{title:"パ・リ・ラ",dept:"unit"},{title:"Secret Mirage",dept:"unit"},{title:"レッド・ソール",dept:"unit"},{title:"星環世界",dept:"unit"},{title:"Drastic Melody",dept:"unit"},{title:"堕ちる果実",dept:"unit"},{title:"Demolish",dept:"unit"},{title:"ストリート・ランウェイ",dept:"unit"},{title:"ラビューダ♡トライアングル",dept:"unit"},{title:"まほうのまくら",dept:"unit"},{title:"メモリーブロッサム",dept:"unit"},{title:"No One Knows",dept:"unit"},{title:"チカラ！イズ！ぱわー！！",dept:"unit"},{title:"ささのはに、うたかたに。",dept:"unit"},{title:"サマーサイダー",dept:"unit"},{title:"ギョーてん！しーわーるど！",dept:"unit"},{title:"廻談詣り",dept:"unit"},{title:"MOTTO!",dept:"unit"},{title:"UNIQU3 VOICES!!!",dept:"unit"},{title:"ダンシング・デッド",dept:"unit"},{title:"Majoram Therapie",dept:"unit"},{title:"ハートボイルドウォーズ",dept:"unit"},{title:"Isosceles",dept:"unit"},{title:"N.O.R.〜Notes of Revolution〜革命についての覚書",dept:"unit"},{title:"ミライコンパス",dept:"unit"},{title:"さやけき花の生命に",dept:"unit"},{title:"全開!ミラクルアドベンチャー!",dept:"unit"},{title:"Night Time Wander",dept:"unit"},{title:"ノートの中のテラリウム",dept:"unit"},{title:"無限L∞PだLOVE♡",dept:"unit"},{title:"Hardcore Toyworld",dept:"unit"},{title:"HALLOWEEN GAME",dept:"unit"},{title:"D-ark L-ily's Grin",dept:"unit"},{title:"Teeenage☆Groovin‘",dept:"unit"},{title:"ワタシ御伽ばなシ",dept:"unit"},{title:"ミステリーハート",dept:"unit"},{title:"スバル",dept:"unit"},{title:"書きかけのラブレター",dept:"unit"},{title:"ジュビリー",dept:"unit"},{title:"神様！絶対だよ",dept:"unit"},{title:"アッパレ♪Mahara★Japaaan!",dept:"unit"},{title:"流星浪漫",dept:"unit"},{title:"Enishi",dept:"unit"},{title:"バラカストーリア ～月と太陽に祝福を～",dept:"unit"},{title:"モラトリアム",dept:"unit"},{title:"Fantasia for the Girls",dept:"unit"},{title:"Fin[e]～美しき終焉～",dept:"unit"},{title:"EPHEMERAL AЯROW",dept:"unit"},{title:"We wish your smile",dept:"unit"},{title:"スマイルファンタジー",dept:"unit"},{title:"イーリャンサンキュー",dept:"unit"},{title:"禍魂朧夜",dept:"unit"},{title:"Morgana",dept:"unit"},{title:"オトメゴコロ更新中",dept:"unit"},{title:"がおちゅー♪さふぁりぱーく！",dept:"unit"},{title:"EVERAFTER",dept:"unit"},{title:"Yes! Party Time!!",dept:"unit"},{title:"でれぱDEないと",dept:"unit"},{title:"でれぱれ～ど",dept:"unit"},{title:"Advance",dept:"unit"},{title:"でれぱ音頭",dept:"unit"},{title:"デレぱにぱにック",dept:"unit"},{title:"デレパノココロ",dept:"unit"},{title:"デレパの神曲",dept:"unit"},{title:"でれぱ 拾年の宴",dept:"unit"},{title:"Treasure☆",dept:"unit"},{title:"Serendipity Parade!!!",dept:"unit"},{title:"Stage bye Stage",dept:"unit"},{title:"スパイスパラダイス",dept:"unit"},{title:"Starry-Go-Round",dept:"unit"},{title:"comic cosmic",dept:"unit"},{title:"ミラーボール・ラブ",dept:"unit"},{title:"Unlock Starbeat",dept:"unit"},{title:"かぼちゃ姫",dept:"unit"},{title:"トロピカルガール",dept:"unit"},{title:"New bright stars",dept:"unit"},{title:"悠久星涼",dept:"unit"},{title:"Come to you",dept:"unit"},{title:"スターライトステージ",dept:"unit"},{title:"もしも「カワイイ」が世界からなくなっても",dept:"unit"},{title:"恒久のユニバース",dept:"unit"},{title:"Neon Sphere",dept:"unit"},{title:"クロス×オーバー！",dept:"unit"},{title:"Poppin' para Pong!",dept:"unit"},{title:"Cookie Dough",dept:"unit"}
+];
+  </script>
+
+  <!-- 2つ目のscript：プログラム本体 -->
+  <script>
+    const TOP_N = 15;
+    const APPEAR_PER_SONG = 3;
+    const DEPARTMENTS = {
+      solo: "ソロ曲部門",
+      unit: "ユニット曲部門"
+    };
+
+    function showScreen(screenId) {
+      ["menu-screen", "sort-screen", "result-screen"].forEach(id => {
+        document.getElementById(id).style.display = (id === screenId) ? "block" : "none";
+      });
+    }
+
+    function backToMenu() {
+      initMenu();
+      showScreen("menu-screen");
+    }
+
+    function initMenu() {
+      const container = document.getElementById("dept-list");
+      container.innerHTML = "";
+      let completedCount = 0;
+      const deptKeys = Object.keys(DEPARTMENTS);
+
+      if (typeof ALL_SONGS === "undefined" || ALL_SONGS.length === 0) {
+        document.getElementById("error-box").innerText = "曲データが空、またはデータの貼り付け位置に構文エラーがあります。";
+        return;
+      }
+
+      deptKeys.forEach(key => {
+        const savedData = localStorage.getItem(`deremas_v3_${key}`);
+        const card = document.createElement("div");
+        card.className = "dept-card";
+
+        const btn = document.createElement("button");
+        btn.className = "dept-btn" + (savedData ? " done" : "");
+        const songCount = ALL_SONGS.filter(s => s.dept === key).length;
+        btn.innerHTML = `${DEPARTMENTS[key]} <span style="font-size:12px; font-weight:normal;">(${songCount}曲)</span><br>` +
+                        `<span style="font-size:12px; color:${savedData ? '#27ae60' : '#7f8c8d'};">${savedData ? '✅ 完了済み（クリックで再挑戦）' : '▶ 未実施'}</span>`;
+        btn.onclick = () => startQualifier(key);
+        card.appendChild(btn);
+
+        if (savedData) {
+          completedCount++;
+          const viewBtn = document.createElement("button");
+          viewBtn.className = "view-btn";
+          viewBtn.innerText = "結果";
+          viewBtn.onclick = () => showSavedResult(key);
+          card.appendChild(viewBtn);
+        }
+        container.appendChild(card);
+      });
+
+      const finalBtn = document.getElementById("final-btn");
+      if (completedCount === deptKeys.length) {
+        finalBtn.disabled = false;
+        finalBtn.innerText = `🔥 全部門トップ${TOP_N} 最終決戦を始める！`;
+      } else {
+        finalBtn.disabled = true;
+        finalBtn.innerText = `🔥 最終決戦（あと ${deptKeys.length - completedCount} 部門完了で解放）`;
+      }
+
+      const finalViewArea = document.getElementById("final-view-area");
+      finalViewArea.innerHTML = "";
+      if (localStorage.getItem("deremas_v3_final")) {
+        const fViewBtn = document.createElement("button");
+        fViewBtn.className = "sub-btn";
+        fViewBtn.innerText = "🏆 前回の最終決戦結果を見る";
+        fViewBtn.onclick = () => showSavedResult("final");
+        finalViewArea.appendChild(fViewBtn);
+      }
+    }
+
+    function showSavedResult(key) {
+      const data = JSON.parse(localStorage.getItem(`deremas_v3_${key}`));
+      const isFinal = (key === "final");
+      const title = isFinal ? "🏆 最終決戦 総合ランキング" : `${DEPARTMENTS[key]} ランキング`;
+      renderResultScreen(title, data, !isFinal);
+    }
+
+    function renderResultScreen(title, rankingArray, highlightTopN) {
+      document.getElementById("result-title").innerText = title;
+      document.getElementById("result-note").innerText = highlightTopN ? `※上位 ${TOP_N} 曲が最終決戦へ進出します` : "";
+      const list = document.getElementById("ranking-list");
+      list.innerHTML = "";
+      rankingArray.forEach((item, index) => {
+        const li = document.createElement("li");
+        if (highlightTopN && index < TOP_N) li.className = "top-cut";
+        li.innerText = item.score !== undefined ? `${item.title} (${item.score}pt)` : item;
+        list.appendChild(li);
+      });
+      showScreen("result-screen");
+    }
+
+    function startQualifier(deptKey) {
+      const rawList = ALL_SONGS.filter(s => s.dept === deptKey);
+      let pool = rawList.map(s => ({ title: s.title, score: 1500, count: 0 }));
+      const maxRounds = Math.ceil((pool.length * APPEAR_PER_SONG) / 4);
+      let currentRound = 0;
+      let currentFour = [];
+      let firstIdx = null;
+
+      document.getElementById("sort-title").innerText = DEPARTMENTS[deptKey];
+      showScreen("sort-screen");
+
+      function nextRound() {
+        if (currentRound >= maxRounds) {
+          pool.sort((a, b) => b.score - a.score);
+          localStorage.setItem(`deremas_v3_${deptKey}`, JSON.stringify(pool));
+          renderResultScreen(`${DEPARTMENTS[deptKey]} 結果`, pool, true);
+          return;
+        }
+        currentRound++;
+        firstIdx = null;
+        const percent = Math.floor(((currentRound - 1) / maxRounds) * 100);
+        document.getElementById("status-text").innerText = `予選進行: ${currentRound} / ${maxRounds}回`;
+        document.getElementById("progress-fill").style.width = `${percent}%`;
+        updateGuide();
+
+        const sorted = [...pool].sort((a, b) => {
+          if (a.count !== b.count) return a.count - b.count;
+          return (b.score + (Math.random() * 60 - 30)) - (a.score + (Math.random() * 60 - 30));
+        });
+        currentFour = sorted.slice(0, 4);
+        renderButtons();
+      }
+
+      function updateGuide() {
+        const guide = document.getElementById("guide-text");
+        if (firstIdx === null) {
+          guide.innerText = "👑 1番好きな曲を選んでください";
+          guide.style.color = "#d35400";
+        } else {
+          guide.innerText = "🥈 2番目に好きな曲を選んでください（1位再タップで取消）";

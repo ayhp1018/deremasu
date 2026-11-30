@@ -34,6 +34,7 @@
   li { padding: 8px 4px; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
   li.top-cut { background: #fffdf0; font-weight: bold; }
   .sub-btn { margin-top: 15px; padding: 10px 20px; font-size: 14px; cursor: pointer; border-radius: 6px; border: 1px solid #ccc; background: #fff; }
+  .sub-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -41,7 +42,6 @@
   <div id="menu-screen" class="container">
     <h1>デレマス楽曲 部門別＆最終決戦ソート</h1>
     <p style="font-size: 13px; color: #666;">各部門（2位まで選ぶ高速方式）を完了すると、各部門トップ15による最終決戦（厳密ソート）が解放されます。</p>
-    <div id="error-box" style="color:red; font-size:13px; font-weight:bold;"></div>
     <div id="dept-list"></div>
     <button id="final-btn" class="final-btn" onclick="startFinal()" disabled>🔥 全部門トップ15 最終決戦を始める</button>
     <div id="final-view-area" style="margin-top: 10px;"></div>
@@ -54,14 +54,14 @@
     <h2 id="sort-title">部門名</h2>
     <div id="status-text" style="font-size: 13px; color: #666;">進行状況</div>
     <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-   <div class="guide" id="guide-text"></div>
+    <div class="guide" id="guide-text"></div>
     <div class="grid" id="choices"></div>
     <div id="sub-actions" style="margin-top: 12px;"></div>
     <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
       <button id="undo-btn" class="sub-btn" style="margin-top: 0;" onclick="handleUndo()" disabled>↩️ 一つ前に戻る</button>
       <button class="sub-btn" style="margin-top: 0;" onclick="backToMenu()">中断してメニューへ戻る</button>
     </div>
-
+  </div>
 
   <div id="result-screen" class="container" style="display:none;">
     <h2 id="result-title">結果発表</h2>
@@ -604,31 +604,11 @@ Cookie Dough|unit
       });
       showScreen("result-screen");
     }
-function showSavedResult(key) {
-      const data = JSON.parse(localStorage.getItem(`deremas_v3_${key}`));
-      const isFinal = (key === "final");
-      const title = isFinal ? "🏆 最終決戦 総合ランキング" : `${DEPARTMENTS[key]} ランキング`;
-      renderResultScreen(title, data, !isFinal);
-    }
 
-    function renderResultScreen(title, rankingArray, highlightTopN) {
-      document.getElementById("result-title").innerText = title;
-      document.getElementById("result-note").innerText = highlightTopN ? `※上位 ${TOP_N} 曲が最終決戦へ進出します` : "";
-      const list = document.getElementById("ranking-list");
-      list.innerHTML = "";
-      rankingArray.forEach((item, index) => {
-        const li = document.createElement("li");
-        if (highlightTopN && index < TOP_N) li.className = "top-cut";
-        li.innerText = item.score !== undefined ? `${item.title} (${item.score}pt)` : item;
-        list.appendChild(li);
-      });
-      showScreen("result-screen");
-    }
     let currentUndoAction = null;
     function handleUndo() {
       if (currentUndoAction) currentUndoAction();
     }
-
     function startQualifier(deptKey) {
       const rawList = ALL_SONGS.filter(s => s.dept === deptKey);
       let pool = rawList.map(s => ({ title: s.title, score: 1500, count: 0 }));
@@ -636,26 +616,22 @@ function showSavedResult(key) {
       let currentRound = 0;
       let currentFour = [];
       let firstIdx = null;
-      let history = []; // ★操作履歴を保存する配列
+      let history = [];
 
       document.getElementById("sort-title").innerText = DEPARTMENTS[deptKey];
       showScreen("sort-screen");
 
-      // 戻るボタンの挙動を登録
       currentUndoAction = () => {
-        // 1位だけ選んでいる途中なら、1位選択を解除するだけ
         if (firstIdx !== null) {
           firstIdx = null;
           updateGuide();
           renderButtons();
           return;
         }
-        // 前のラウンドへ巻き戻す
         if (history.length === 0) return;
         const prev = history.pop();
         currentRound = prev.round;
         pool = prev.poolSnapshot;
-        // スナップショット内のオブジェクト参照に合わせてcurrentFourを復元
         currentFour = prev.fourTitles.map(t => pool.find(p => p.title === t));
         firstIdx = null;
 
@@ -669,7 +645,7 @@ function showSavedResult(key) {
       function saveHistory() {
         history.push({
           round: currentRound,
-          poolSnapshot: pool.map(s => ({ ...s })), // 全曲のスコアと回数をコピー保存
+          poolSnapshot: pool.map(s => ({ ...s })),
           fourTitles: currentFour.map(s => s.title)
         });
       }
@@ -708,7 +684,6 @@ function showSavedResult(key) {
       }
 
       function renderButtons() {
-        // 戻るボタンの有効/無効切り替え
         const undoBtn = document.getElementById("undo-btn");
         undoBtn.disabled = (history.length === 0 && firstIdx === null);
 
@@ -728,7 +703,7 @@ function showSavedResult(key) {
               updateGuide();
               renderButtons();
             } else {
-              saveHistory(); // ★確定前に現在の状態を保存
+              saveHistory();
               currentFour.forEach((s, i) => {
                 s.count++;
                 if (i === firstIdx) s.score += 35;
@@ -741,7 +716,6 @@ function showSavedResult(key) {
           container.appendChild(btn);
         });
 
-        // 補助ボタン（スキップ／1曲だけ確定）
         const subArea = document.getElementById("sub-actions");
         subArea.innerHTML = "";
         const actionBtn = document.createElement("button");
@@ -753,7 +727,7 @@ function showSavedResult(key) {
           actionBtn.style.background = "#f4f6f7";
           actionBtn.style.color = "#555";
           actionBtn.onclick = () => {
-            saveHistory(); // ★スキップ前にも履歴保存
+            saveHistory();
             currentFour.forEach(s => {
               s.count++;
               s.score -= 15;
@@ -766,7 +740,7 @@ function showSavedResult(key) {
           actionBtn.style.background = "#eafaf1";
           actionBtn.style.color = "#1e8449";
           actionBtn.onclick = () => {
-            saveHistory(); // ★1曲確定前にも履歴保存
+            saveHistory();
             currentFour.forEach((s, i) => {
               s.count++;
               if (i === firstIdx) s.score += 35;
@@ -780,7 +754,6 @@ function showSavedResult(key) {
       nextRound();
     }
 
-    // 最終決戦（履歴再生方式で1つ前に戻れる4-wayマージソート）
     async function startFinal() {
       let finalists = [];
       Object.keys(DEPARTMENTS).forEach(key => {
@@ -794,7 +767,6 @@ function showSavedResult(key) {
       document.getElementById("sub-actions").innerHTML = "";
       showScreen("sort-screen");
 
-      // シャッフル順を固定し、ユーザーの選択インデックス配列（choiceHistory）だけで状態を再現する
       const initialShuffled = [...finalists].sort(() => Math.random() - 0.5);
       const estMax = Math.ceil(finalists.length * (Math.log(finalists.length) / Math.log(4)));
       let choiceHistory = [];
@@ -802,7 +774,7 @@ function showSavedResult(key) {
 
       currentUndoAction = () => {
         if (choiceHistory.length === 0) return;
-        choiceHistory.pop(); // 最後の1手を消して最初から高速リプレイ
+        choiceHistory.pop();
         runFinalSession();
       };
 
@@ -812,9 +784,8 @@ function showSavedResult(key) {
 
         function askUser(candidates) {
           return new Promise((resolve) => {
-            if (mySession !== activeSessionId) return; // 古いセッションは停止
+            if (mySession !== activeSessionId) return;
 
-            // すでに履歴にある手番なら、画面を出さずに一瞬で自動再生して進める
             if (step < choiceHistory.length) {
               const pastChoice = choiceHistory[step];
               step++;
@@ -822,7 +793,6 @@ function showSavedResult(key) {
               return;
             }
 
-            // 最新の手番に到達したら画面を表示してユーザー入力を待つ
             step++;
             const undoBtn = document.getElementById("undo-btn");
             undoBtn.disabled = (choiceHistory.length === 0);
@@ -891,3 +861,5 @@ function showSavedResult(key) {
   </script>
 </body>
 </html>
+    
+

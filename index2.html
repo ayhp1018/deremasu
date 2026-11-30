@@ -551,7 +551,7 @@ const jacketCache = {};
         jacketCache[title] = null;
       };
 
-      const query = encodeURIComponent(title + " シンデレラガールズ");
+      const query = encodeURIComponent(title);
       const script = document.createElement("script");
       script.id = cbName;
       script.src = `https://apple.com{query}&country=jp&entity=song&limit=3&callback=${cbName}`;

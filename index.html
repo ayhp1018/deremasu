@@ -66,13 +66,7 @@
     <button class="dept-btn" style="width:100%; text-align:center; margin-top:15px;" onclick="backToMenu()">メニューへ戻る</button>
   </div>
 
-  <!-- 1つ目のscript：データ専用（エラーが起きても本体に影響しないように分離） -->
   <script>
-    window.onerror = function(msg, url, line) {
-      document.getElementById("error-box").innerText = "エラー発生(" + line + "行目): " + msg;
-    };
-
-    // ★どんな記号や改行があっても絶対にエラーにならない安全な読み込み方式★
     const RAW_DATA = `
 Never say never|solo
 あんずのうた|solo
@@ -518,10 +512,6 @@ Cookie Dough|unit
       return { title: title.trim(), dept: dept.trim() };
     });
 
-  </script>
-
-  <!-- 2つ目のscript：プログラム本体 -->
-  <script>
     const TOP_N = 15;
     const APPEAR_PER_SONG = 3;
     const DEPARTMENTS = {
@@ -545,11 +535,6 @@ Cookie Dough|unit
       container.innerHTML = "";
       let completedCount = 0;
       const deptKeys = Object.keys(DEPARTMENTS);
-
-      if (typeof ALL_SONGS === "undefined" || ALL_SONGS.length === 0) {
-        document.getElementById("error-box").innerText = "曲データが空、またはデータの貼り付け位置に構文エラーがあります。";
-        return;
-      }
 
       deptKeys.forEach(key => {
         const savedData = localStorage.getItem(`deremas_v3_${key}`);
@@ -656,3 +641,113 @@ Cookie Dough|unit
           guide.style.color = "#d35400";
         } else {
           guide.innerText = "🥈 2番目に好きな曲を選んでください（1位再タップで取消）";
+          guide.style.color = "#2980b9";
+        }
+      }
+
+      function renderButtons() {
+        const container = document.getElementById("choices");
+        container.innerHTML = "";
+        currentFour.forEach((song, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "song-btn" + (firstIdx === idx ? " rank-1" : "");
+          btn.innerText = song.title;
+          btn.onclick = () => {
+            if (firstIdx === null) {
+              firstIdx = idx;
+              updateGuide();
+              renderButtons();
+            } else if (firstIdx === idx) {
+              firstIdx = null;
+              updateGuide();
+              renderButtons();
+            } else {
+              currentFour.forEach((s, i) => {
+                s.count++;
+                if (i === firstIdx) s.score += 35;
+                else if (i === idx) s.score += 15;
+                else s.score -= 15;
+              });
+              nextRound();
+            }
+          };
+          container.appendChild(btn);
+        });
+      }
+      nextRound();
+    }
+
+    async function startFinal() {
+      let finalists = [];
+      Object.keys(DEPARTMENTS).forEach(key => {
+        const saved = JSON.parse(localStorage.getItem(`deremas_v3_${key}`));
+        finalists.push(...saved.slice(0, TOP_N).map(item => item.title));
+      });
+
+      document.getElementById("sort-title").innerText = `🔥 最終決戦（全${finalists.length}曲）`;
+      document.getElementById("guide-text").innerText = "この中で1番好きな曲を選んでください";
+      document.getElementById("guide-text").style.color = "#c0392b";
+      showScreen("sort-screen");
+
+      let compCount = 0;
+      const estMax = Math.ceil(finalists.length * (Math.log(finalists.length) / Math.log(4)));
+
+      function askUser(candidates) {
+        return new Promise((resolve) => {
+          compCount++;
+          const percent = Math.min(99, Math.floor((compCount / estMax) * 100));
+          document.getElementById("status-text").innerText = `決勝比較回数: ${compCount}回 (目安: ${percent}%)`;
+          document.getElementById("progress-fill").style.width = `${percent}%`;
+          const container = document.getElementById("choices");
+          container.innerHTML = "";
+          candidates.forEach((title, idx) => {
+            const btn = document.createElement("button");
+            btn.className = "song-btn";
+            btn.innerText = title;
+            btn.onclick = () => resolve(idx);
+            container.appendChild(btn);
+          });
+        });
+      }
+
+      async function mergeFour(arrays) {
+        let active = arrays.filter(a => a.length > 0);
+        const merged = [];
+        while (active.length > 1) {
+          const chosenIdx = await askUser(active.map(a => a));
+          merged.push(active[chosenIdx].shift());
+          active = active.filter(a => a.length > 0);
+        }
+        if (active.length === 1) merged.push(...active);
+return merged;
+      }
+
+      async function fourWayMergeSort(arr) {
+        if (arr.length <= 1) return arr;
+        const size = Math.ceil(arr.length / 4);
+        const s1 = await fourWayMergeSort(arr.slice(0, size));
+        const s2 = await fourWayMergeSort(arr.slice(size, size * 2));
+        const s3 = await fourWayMergeSort(arr.slice(size * 2, size * 3));
+        const s4 = await fourWayMergeSort(arr.slice(size * 3));
+        return await mergeFour([s1, s2, s3, s4]);
+      }
+
+      const shuffled = [...finalists].sort(() => Math.random() - 0.5);
+      const finalRanking = await fourWayMergeSort(shuffled);
+
+      localStorage.setItem("deremas_v3_final", JSON.stringify(finalRanking));
+      renderResultScreen("🏆 最終決戦 総合ランキング", finalRanking, false);
+    }
+
+    function resetAllData() {
+      if (confirm("保存されているすべての部門結果と最終決戦データを削除しますか？")) {
+        Object.keys(DEPARTMENTS).forEach(key => localStorage.removeItem(`deremas_v3_${key}`));
+        localStorage.removeItem("deremas_v3_final");
+        initMenu();
+      }
+    }
+
+    initMenu();
+  </script>
+</body>
+</html>

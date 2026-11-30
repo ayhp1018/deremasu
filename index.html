@@ -604,7 +604,26 @@ Cookie Dough|unit
       });
       showScreen("result-screen");
     }
+function showSavedResult(key) {
+      const data = JSON.parse(localStorage.getItem(`deremas_v3_${key}`));
+      const isFinal = (key === "final");
+      const title = isFinal ? "🏆 最終決戦 総合ランキング" : `${DEPARTMENTS[key]} ランキング`;
+      renderResultScreen(title, data, !isFinal);
+    }
 
+    function renderResultScreen(title, rankingArray, highlightTopN) {
+      document.getElementById("result-title").innerText = title;
+      document.getElementById("result-note").innerText = highlightTopN ? `※上位 ${TOP_N} 曲が最終決戦へ進出します` : "";
+      const list = document.getElementById("ranking-list");
+      list.innerHTML = "";
+      rankingArray.forEach((item, index) => {
+        const li = document.createElement("li");
+        if (highlightTopN && index < TOP_N) li.className = "top-cut";
+        li.innerText = item.score !== undefined ? `${item.title} (${item.score}pt)` : item;
+        list.appendChild(li);
+      });
+      showScreen("result-screen");
+    }
     let currentUndoAction = null;
     function handleUndo() {
       if (currentUndoAction) currentUndoAction();

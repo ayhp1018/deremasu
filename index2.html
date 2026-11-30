@@ -488,16 +488,7 @@ Morgana|unit|
 がおちゅー♪さふぁりぱーく！|unit|
 EVERAFTER|unit|
 Yes! Party Time!!|unit|
-でれぱDEないと|unit|
-でれぱれ～ど|unit|
-Advance|unit|
-でれぱ音頭|unit|
-デレぱにぱにック|unit|
-デレパノココロ|unit|
-デレパの神曲|unit|
-でれぱ 拾年の宴|unit|
 Treasure☆|unit|
-Serendipity Parade!!!|unit|
 Stage bye Stage|unit|
 スパイスパラダイス|unit|
 Starry-Go-Round|unit|
@@ -525,7 +516,52 @@ Cookie Dough|unit|
         img: img ? img.trim() : ""
       };
     });
+const jacketCache = {};
+    function applyJacketImage(title, imgEl) {
+      const songObj = ALL_SONGS.find(s => s.title === title);
+      if (songObj && songObj.img) {
+        imgEl.src = songObj.img;
+        imgEl.style.display = "block";
+        return;
+      }
+      if (jacketCache[title] !== undefined) {
+        if (jacketCache[title]) {
+          imgEl.src = jacketCache[title];
+          imgEl.style.display = "block";
+        }
+        return;
+      }
 
+      const cbName = "itunes_cb_" + Math.random().toString(36).substring(2, 10);
+      window[cbName] = function(data) {
+        delete window[cbName];
+        const scriptEl = document.getElementById(cbName);
+        if (scriptEl) scriptEl.remove();
+
+        if (data && data.results && data.results.length > 0) {
+          const firstItem = data.results.find(r => r.artworkUrl100);
+          if (firstItem && firstItem.artworkUrl100) {
+            const hiResUrl = firstItem.artworkUrl100.replace("100x100bb", "300x300bb");
+            jacketCache[title] = hiResUrl;
+            imgEl.src = hiResUrl;
+            imgEl.style.display = "block";
+            return;
+          }
+        }
+        jacketCache[title] = null;
+      };
+
+      const query = encodeURIComponent(title + " シンデレラガールズ");
+      const script = document.createElement("script");
+      script.id = cbName;
+      script.src = `https://apple.com{query}&country=jp&entity=song&limit=3&callback=${cbName}`;
+      script.onerror = function() {
+        delete window[cbName];
+        script.remove();
+        jacketCache[title] = null;
+      };
+      document.body.appendChild(script);
+    }
     const TOP_N = 15;
     const APPEAR_PER_SONG = 3;
     const DEPARTMENTS = {

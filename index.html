@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>デレマス楽曲ソート | 473曲ランキングメーカー</title>
+<title>デレマス楽曲ソート | ランキングメーカー</title>
 <style>
   :root {
     --bg: #f0f4f8; --card-bg: #ffffff; --text: #2c3e50; --sub-text: #607d8b;
@@ -79,7 +79,6 @@
     background: #f1c40f; color: #222; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
   }
 
-  /* 結果画面のコントロール */
   .mode-tabs { display: flex; gap: 6px; justify-content: center; margin: 12px 0; }
   .mode-tab {
     flex: 1; padding: 10px; font-size: 13px; font-weight: bold; border-radius: 10px;
@@ -97,7 +96,6 @@
     background: #0f1419; color: #fff; cursor: pointer;
   }
 
-  /* リスト表示 */
   ol { text-align: left; padding-left: 28px; max-height: 52vh; overflow-y: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 10px 0; }
   li { padding: 9px 4px; border-bottom: 1px solid var(--border); font-size: 14px; }
   li.top-cut { background: rgba(241, 196, 15, 0.1); font-weight: bold; }
@@ -109,7 +107,6 @@
     border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; flex-shrink: 0;
   }
 
-  /* ツリーマップ（面積タイル）表示 */
   .treemap-grid {
     display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
     margin: 12px 0; padding: 8px; background: var(--bg); border-radius: 12px; border: 1px solid var(--border);
@@ -127,7 +124,6 @@
   .tm-tile > * { position: relative; z-index: 1; }
   .tm-rank { font-size: 11px; background: rgba(255,255,255,0.25); padding: 1px 6px; border-radius: 4px; margin-bottom: 3px; }
   .tm-title { font-size: 12px; line-height: 1.25; word-break: break-word; }
-  /* 順位ごとのタイルサイズ（6列グリッド） */
   .tm-r1 { grid-column: span 6; min-height: 125px; }
   .tm-r1 .tm-title { font-size: 17px; }
   .tm-r2, .tm-r3 { grid-column: span 3; min-height: 95px; }
@@ -137,7 +133,6 @@
   .tm-r11, .tm-r12, .tm-r13, .tm-r14, .tm-r15 { grid-column: span 2; min-height: 56px; }
   .tm-r11 .tm-title, .tm-r12 .tm-title, .tm-r13 .tm-title, .tm-r14 .tm-title, .tm-r15 .tm-title { font-size: 10px; }
 
-  /* 画像保存モーダル */
   .modal-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none;
     align-items: center; justify-content: center; padding: 16px; z-index: 999;
@@ -157,9 +152,7 @@
 </head>
 <body>
 
-  <!-- 画像差し替え用の隠しファイル入力 -->
   <input type="file" id="hidden-file-input" accept="image/*" style="display:none;">
-
   <div id="menu-screen" class="container">
     <h1>✨ デレマス楽曲ソート ✨</h1>
     <p class="subtitle">各部門の予選（2位まで選ぶ高速方式）を完了すると、<br>上位15曲ずつによる最終決戦が解放されます。</p>
@@ -174,7 +167,7 @@
 
     <div id="dept-list"></div>
     <button id="final-btn" class="final-btn" onclick="startFinal()" disabled>🔥 全部門トップ15 最終決戦を始める</button>
-       <div id="final-view-area" style="margin-top: 10px;"></div>
+    <div id="final-view-area" style="margin-top: 10px;"></div>
     <div style="margin-top: 25px; border-top: 1px solid var(--border); padding-top: 15px;">
       <button onclick="resetAllData()" style="font-size: 12px; color: var(--sub-text); background: none; border: none; text-decoration: underline; cursor: pointer;">すべての保存データをリセットする</button>
     </div>
@@ -222,7 +215,70 @@
   </div>
 
   <script>
- const RAW_DATA = `
+    const RAW_DATA = `
+  <div id="menu-screen" class="container">
+    <h1>✨ デレマス楽曲ソート ✨</h1>
+    <p class="subtitle">各部門の予選（2位まで選ぶ高速方式）を完了すると、<br>上位15曲ずつによる最終決戦が解放されます。</p>
+    
+    <div class="theme-bar" id="theme-bar">
+      <button class="theme-pill" data-t="default" onclick="setTheme('default')">💎 CGブルー</button>
+      <button class="theme-pill" data-t="cute" onclick="setTheme('cute')">🎀 キュート</button>
+      <button class="theme-pill" data-t="cool" onclick="setTheme('cool')">❄️ クール</button>
+      <button class="theme-pill" data-t="passion" onclick="setTheme('passion')">☀️ パッション</button>
+      <button class="theme-pill" data-t="dark" onclick="setTheme('dark')">🌙 ダーク</button>
+    </div>
+
+    <div id="dept-list"></div>
+    <button id="final-btn" class="final-btn" onclick="startFinal()" disabled>🔥 全部門トップ15 最終決戦を始める</button>
+    <div id="final-view-area" style="margin-top: 10px;"></div>
+    <div style="margin-top: 25px; border-top: 1px solid var(--border); padding-top: 15px;">
+      <button onclick="resetAllData()" style="font-size: 12px; color: var(--sub-text); background: none; border: none; text-decoration: underline; cursor: pointer;">すべての保存データをリセットする</button>
+    </div>
+  </div>
+
+  <div id="sort-screen" class="container" style="display:none;">
+    <h2 id="sort-title">部門名</h2>
+    <div id="status-text" style="font-size: 13px; color: var(--sub-text);">進行状況</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="guide" id="guide-text"></div>
+    <div class="grid" id="choices"></div>
+    <div id="sub-actions" style="margin-top: 12px;"></div>
+    <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+      <button id="undo-btn" class="sub-btn" style="margin-top: 0;" onclick="handleUndo()" disabled>↩️ 一つ前に戻る</button>
+      <button class="sub-btn" style="margin-top: 0; border-color: var(--primary); color: var(--primary);" onclick="handleSaveAndExit()">💾 保存して中断</button>
+    </div>
+  </div>
+
+  <div id="result-screen" class="container" style="display:none;">
+    <h2 id="result-title">結果発表</h2>
+    <p id="result-note" style="font-size: 12px; color: #e67e22; margin: 4px 0;"></p>
+    <p style="font-size: 11px; color: var(--sub-text); margin: 2px 0 8px;">※各曲の「📸 画像」からiPhoneのジャケット写真をはめ込めます</p>
+
+    <div class="mode-tabs">
+      <button id="tab-list" class="mode-tab active" onclick="switchResultMode('list')">📋 ランキング表</button>
+      <button id="tab-treemap" class="mode-tab" onclick="switchResultMode('treemap')">🧱 ツリーマップ</button>
+    </div>
+
+    <div class="action-row">
+      <button class="save-img-btn" onclick="generateResultImage()">🖼️ 結果画像を生成・保存</button>
+      <button class="x-share-btn" onclick="shareToX()">𝕏 結果をポスト</button>
+    </div>
+
+    <ol id="ranking-list"></ol>
+    <button class="dept-btn" style="width:100%; text-align:center; margin-top:15px;" onclick="backToMenu()">メニューへ戻る</button>
+  </div>
+
+  <div id="img-modal" class="modal-overlay" onclick="if(event.target===this) closeImgModal()">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px; font-size:16px;">✨ 結果画像が完成しました！</h3>
+      <p style="font-size:12px; color:var(--sub-text); margin:0;">下の画像を<strong>長押し</strong>して「写真に保存」できます</p>
+      <img id="preview-generated-img" class="generated-img" alt="結果画像">
+      <button class="dept-btn" style="width:100%; text-align:center;" onclick="closeImgModal()">閉じる</button>
+    </div>
+  </div>
+
+  <script>
+    const RAW_DATA = `
 Never say never|solo|
 あんずのうた|solo|
 ショコラ・ティアラ|solo|
@@ -653,15 +709,16 @@ Neon Sphere|unit|
 Poppin' para Pong!|unit|
 Cookie Dough|unit|
 `;
-    const ALL_SONGS = RAW_DATA.trim().split("\n").map(line => {
-      const [title, dept, img] = line.split("|");
-      return {
-        title: title.trim(),
-        dept: dept.trim(),
-        img: img ? img.trim() : ""
-      };
-    });
-
+    const ALL_SONGS = RAW_DATA.trim().split("\n")
+      .filter(line => line.includes("|"))
+      .map(line => {
+        const [title, dept, img] = line.split("|");
+        return {
+          title: title.trim(),
+          dept: dept ? dept.trim() : "unit",
+          img: img ? img.trim() : ""
+        };
+      });
     const TOP_N = 15;
     const APPEAR_PER_SONG = 3;
     const DEPARTMENTS = {
@@ -669,12 +726,11 @@ Cookie Dough|unit|
       unit: "ユニット曲部門"
     };
 
-    // 結果画面の状態管理変数
     let currentResultTitle = "";
     let currentResultData = [];
     let currentHighlightTopN = false;
-    let currentResultMode = "list"; // "list" or "treemap"
-    const customImages = {}; // ユーザーがiPhoneから差し替えた画像(DataURL)を一時保持
+    let currentResultMode = "list";
+    const customImages = {};
 
     function getSongImage(title) {
       if (customImages[title]) return customImages[title];
@@ -770,7 +826,8 @@ Cookie Dough|unit|
         finalViewArea.appendChild(fViewBtn);
       }
     }
-        function showSavedResult(key) {
+
+    function showSavedResult(key) {
       const data = JSON.parse(localStorage.getItem(`deremas_v3_${key}`));
       const isFinal = (key === "final");
       const title = isFinal ? "🏆 最終決戦 総合ランキング" : `${DEPARTMENTS[key]} ランキング`;
@@ -843,7 +900,6 @@ Cookie Dough|unit|
 
           row.appendChild(left);
 
-          // 上位30曲までは「📸 画像」ボタンを表示
           if (index < 30) {
             const pBtn = document.createElement("button");
             pBtn.className = "photo-btn";
@@ -856,7 +912,6 @@ Cookie Dough|unit|
           container.appendChild(li);
         });
       } else {
-        // ツリーマップ表示（上位15曲を面積タイルで表示）
         container.style.display = "grid";
         container.className = "treemap-grid";
         const topItems = currentResultData.slice(0, 15);
@@ -882,7 +937,6 @@ Cookie Dough|unit|
       }
     }
 
-    // HTML5 Canvasで結果画像を生成してモーダル表示
     async function generateResultImage() {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
@@ -903,11 +957,9 @@ Cookie Dough|unit|
       canvas.width = W;
       canvas.height = H;
 
-      // 背景塗りつぶし
       ctx.fillStyle = pal.bg;
       ctx.fillRect(0, 0, W, H);
 
-      // ヘッダー
       ctx.fillStyle = pal.primary;
       ctx.font = "bold 30px sans-serif";
       ctx.textAlign = "center";
@@ -915,9 +967,8 @@ Cookie Dough|unit|
 
       ctx.fillStyle = pal.sub;
       ctx.font = "18px sans-serif";
-      ctx.fillText("デレマス楽曲ソート (全473曲)", W / 2, 92);
+      ctx.fillText(`デレマス楽曲ソート (全${ALL_SONGS.length}曲)`, W / 2, 92);
 
-      // 画像読み込みヘルパー
       const loadImg = (src) => new Promise((resolve) => {
         if (!src) return resolve(null);
         const img = new Image();
@@ -928,109 +979,90 @@ Cookie Dough|unit|
       });
 
       if (currentResultMode === "list") {
-        // ランキング表（TOP10）を描画
         for (let i = 0; i < topList.length; i++) {
-          const item = topList[i];
-          const songTitle = item.score !== undefined ? item.title : item;
-          const y = 120 + i * 64;
-
-          ctx.fillStyle = pal.card;
-          ctx.beginPath();
-          ctx.roundRect(40, y, W - 80, 54, 10);
-          ctx.fill();
-
-          // 順位バッジ
-          ctx.fillStyle = i === 0 ? "#f1c40f" : (i === 1 ? "#bdc3c7" : (i === 2 ? "#e67e22" : pal.primary));
-          ctx.beginPath();
-          ctx.roundRect(52, y + 10, 46, 34, 8);
-          ctx.fill();
-
-          ctx.fillStyle = i < 2 ? "#222" : "#fff";
-          ctx.font = "bold 18px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(`${i + 1}`, 75, y + 34);
-
-          let textX = 115;
-          const img = await loadImg(getSongImage(songTitle));
-          if (img) {
-            ctx.drawImage(img, 110, y + 5, 44, 44);
-            textX = 166;
-          }
-
-          ctx.fillStyle = pal.text;
-          ctx.font = "bold 20px sans-serif";
-          ctx.textAlign = "left";
-          const maxTextW = W - textX - 60;
-          ctx.fillText(songTitle, textX, y + 35, maxTextW);
-        }
-      } else {
-        // ツリーマップ（TOP15）をCanvasに描画
-        const layout = [
-          { x: 40,  y: 120, w: 720, h: 190 }, // 1位
-          { x: 40,  y: 318, w: 356, h: 140 }, // 2位
-          { x: 404, y: 318, w: 356, h: 140 }, // 3位
-          { x: 40,  y: 466, w: 235, h: 115 }, // 4位
-          { x: 283, y: 466, w: 235, h: 115 }, // 5位
-          { x: 525, y: 466, w: 235, h: 115 }, // 6位
-          { x: 40,  y: 589, w: 356, h: 85 },  // 7位
-          { x: 404, y: 589, w: 356, h: 85 },  // 8位
-          { x: 40,  y: 682, w: 356, h: 85 },  // 9位
-          { x: 404, y: 682, w: 356, h: 85 },  // 10位
-          { x: 40,  y: 775, w: 138, h: 65 },  // 11位
-          { x: 185, y: 775, w: 138, h: 65 },  // 12位
-          { x: 331, y: 775, w: 138, h: 65 },  // 13位
-          { x: 476, y: 775, w: 138, h: 65 },  // 14位
-          { x: 622, y: 775, w: 138, h: 65 }   // 15位
-        ];
-        const tileColors = ["#2980b9", "#e84393", "#e67e22", "#16a085", "#8e44ad", "#2c3e50"];
-
-        for (let i = 0; i < Math.min(topList.length, layout.length); i++) {
-          const item = topList[i];
-          const songTitle = item.score !== undefined ? item.title : item;
-          const box = layout[i];
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.roundRect(box.x, box.y, box.w, box.h, 12);
-          ctx.clip();
-
-          const img = await loadImg(getSongImage(songTitle));
-          if (img) {
-            ctx.drawImage(img, box.x, box.y, box.w, box.h);
-          } else {
-            ctx.fillStyle = tileColors[i % tileColors.length];
-            ctx.fillRect(box.x, box.y, box.w, box.h);
-          }
-
-          // 下部グラデーション
-          const grad = ctx.createLinearGradient(0, box.y, 0, box.y + box.h);
-          grad.addColorStop(0, "rgba(0,0,0,0.1)");
-          grad.addColorStop(1, "rgba(0,0,0,0.8)");
-          ctx.fillStyle = grad;
-          ctx.fillRect(box.x, box.y, box.w, box.h);
-
-          // 順位＆曲名
-          ctx.fillStyle = "#fff";
-          ctx.font = i === 0 ? "bold 18px sans-serif" : "bold 13px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText(`${i + 1}位`, box.x + 12, box.y + box.h - (i === 0 ? 44 : 28));
-
-          ctx.font = i === 0 ? "bold 26px sans-serif" : (i < 6 ? "bold 18px sans-serif" : "bold 14px sans-serif");
-          ctx.fillText(songTitle, box.x + 12, box.y + box.h - 12, box.w - 24);
-          ctx.restore();
-        }
-      }
-
-      const dataUrl = canvas.toDataURL("image/png");
-      document.getElementById("preview-generated-img").src = dataUrl;
-      document.getElementById("img-modal").style.display = "flex";
-    }
-
-    function closeImgModal() {
-      document.getElementById("img-modal").style.display = "none";
-    }
-
-    function shareToX() {
+const item = topList[i];
+const songTitle = item.score !== undefined ? item.title : item;
+const y = 120 + i * 64;
+ctx.fillStyle = pal.card;
+ctx.beginPath();
+ctx.roundRect(40, y, W - 80, 54, 10);
+ctx.fill();
+ctx.fillStyle = i === 0 ? "#f1c40f" : (i === 1 ? "#bdc3c7" : (i === 2 ? "#e67e22" : pal.primary));
+ctx.beginPath();
+ctx.roundRect(52, y + 10, 46, 34, 8);
+ctx.fill();
+ctx.fillStyle = i < 2 ? "#222" : "#fff";
+ctx.font = "bold 18px sans-serif";
+ctx.textAlign = "center";
+ctx.fillText(${i + 1}, 75, y + 34);
+let textX = 115;
+const img = await loadImg(getSongImage(songTitle));
+if (img) {
+ctx.drawImage(img, 110, y + 5, 44, 44);
+textX = 166;
+}
+ctx.fillStyle = pal.text;
+ctx.font = "bold 20px sans-serif";
+ctx.textAlign = "left";
+const maxTextW = W - textX - 60;
+ctx.fillText(songTitle, textX, y + 35, maxTextW);
+}
+} else {
+const layout = [
+{ x: 40,  y: 120, w: 720, h: 190 },
+{ x: 40,  y: 318, w: 356, h: 140 },
+{ x: 404, y: 318, w: 356, h: 140 },
+{ x: 40,  y: 466, w: 235, h: 115 },
+{ x: 283, y: 466, w: 235, h: 115 },
+{ x: 525, y: 466, w: 235, h: 115 },
+{ x: 40,  y: 589, w: 356, h: 85 },
+{ x: 404, y: 589, w: 356, h: 85 },
+{ x: 40,  y: 682, w: 356, h: 85 },
+{ x: 404, y: 682, w: 356, h: 85 },
+{ x: 40,  y: 775, w: 138, h: 65 },
+{ x: 185, y: 775, w: 138, h: 65 },
+{ x: 331, y: 775, w: 138, h: 65 },
+{ x: 476, y: 775, w: 138, h: 65 },
+{ x: 622, y: 775, w: 138, h: 65 }
+];
+const tileColors = ["#2980b9", "#e84393", "#e67e22", "#16a085", "#8e44ad", "#2c3e50"];
+for (let i = 0; i < Math.min(topList.length, layout.length); i++) {
+const item = topList[i];
+const songTitle = item.score !== undefined ? item.title : item;
+const box = layout[i];
+ctx.save();
+ctx.beginPath();
+ctx.roundRect(box.x, box.y, box.w, box.h, 12);
+ctx.clip();
+const img = await loadImg(getSongImage(songTitle));
+if (img) {
+ctx.drawImage(img, box.x, box.y, box.w, box.h);
+} else {
+ctx.fillStyle = tileColors[i % tileColors.length];
+ctx.fillRect(box.x, box.y, box.w, box.h);
+}
+const grad = ctx.createLinearGradient(0, box.y, 0, box.y + box.h);
+grad.addColorStop(0, "rgba(0,0,0,0.1)");
+grad.addColorStop(1, "rgba(0,0,0,0.8)");
+ctx.fillStyle = grad;
+ctx.fillRect(box.x, box.y, box.w, box.h);
+ctx.fillStyle = "#fff";
+ctx.font = i === 0 ? "bold 18px sans-serif" : "bold 13px sans-serif";
+ctx.textAlign = "left";
+ctx.fillText(${i + 1}位, box.x + 12, box.y + box.h - (i === 0 ? 44 : 28));
+ctx.font = i === 0 ? "bold 26px sans-serif" : (i < 6 ? "bold 18px sans-serif" : "bold 14px sans-serif");
+ctx.fillText(songTitle, box.x + 12, box.y + box.h - 12, box.w - 24);
+ctx.restore();
+}
+}
+const dataUrl = canvas.toDataURL("image/png");
+document.getElementById("preview-generated-img").src = dataUrl;
+document.getElementById("img-modal").style.display = "flex";
+}
+function closeImgModal() {
+document.getElementById("img-modal").style.display = "none";
+}
+function shareToX() {
 const top5 = currentResultData.slice(0, 5).map((item, idx) => {
 const title = item.score !== undefined ? item.title : item;
 return ${idx + 1}位：${title};
@@ -1047,7 +1079,7 @@ if (currentUndoAction) currentUndoAction();
 function handleSaveAndExit() {
 if (currentSaveAction) currentSaveAction();
 backToMenu();
-}
+}   
     function startQualifier(deptKey) {
       const rawList = ALL_SONGS.filter(s => s.dept === deptKey);
       let pool = rawList.map(s => ({ title: s.title, img: s.img, score: 1500, count: 0 }));
@@ -1325,7 +1357,7 @@ backToMenu();
           while (active.length > 1) {
             const chosenIdx = await askUser(active.map(a => a.at(0)));
             if (mySession !== activeSessionId) return [];
-            merged.push(active[chosenIdx].shift());
+merged.push(active[chosenIdx].shift());
 active = active.filter(a => a.length > 0);
 }
 if (active.length === 1) merged.push(...active);
@@ -1349,22 +1381,18 @@ renderResultScreen("🏆 最終決戦 総合ランキング", finalRanking, fals
 }
 runFinalSession();
 }
-    function resetAllData() {
-      if (confirm("保存されているすべての部門結果・中断データ・最終決戦データを削除しますか？")) {
-        Object.keys(DEPARTMENTS).forEach(key => {
-          localStorage.removeItem(`deremas_v3_${key}`);
-          localStorage.removeItem(`deremas_temp_${key}`);
-        });
-        localStorage.removeItem("deremas_v3_final");
-        localStorage.removeItem("deremas_temp_final");
-        initMenu();
-      }
-    }
-
-    initMenu();
+function resetAllData() {
+if (confirm("保存されているすべての部門結果・中断データ・最終決戦データを削除しますか？")) {
+Object.keys(DEPARTMENTS).forEach(key => {
+localStorage.removeItem(deremas_v3_${key});
+localStorage.removeItem(deremas_temp_${key});
+});
+localStorage.removeItem("deremas_v3_final");
+localStorage.removeItem("deremas_temp_final");
+initMenu();
+}
+}
+initMenu();
   </script>
 </body>
 </html>
-
-
-

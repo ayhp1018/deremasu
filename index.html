@@ -1323,7 +1323,7 @@ backToMenu();
           let active = arrays.filter(a => a.length > 0);
           const merged = [];
           while (active.length > 1) {
-            const chosenIdx = await askUser(active.map(a => a));
+            const chosenIdx = await askUser(active.map(a => a.at(0)));
             if (mySession !== activeSessionId) return [];
 merged.push(active[chosenIdx].shift());
 active = active.filter(a => a.length > 0);

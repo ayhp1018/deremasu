@@ -1048,7 +1048,7 @@ function handleSaveAndExit() {
 if (currentSaveAction) currentSaveAction();
 backToMenu();
 }
-                function startQualifier(deptKey) {
+    function startQualifier(deptKey) {
       const rawList = ALL_SONGS.filter(s => s.dept === deptKey);
       let pool = rawList.map(s => ({ title: s.title, img: s.img, score: 1500, count: 0 }));
       const maxRounds = Math.ceil((pool.length * APPEAR_PER_SONG) / 4);
@@ -1319,13 +1319,13 @@ backToMenu();
           });
         }
 
-         async function mergeFour(arrays) {
+        async function mergeFour(arrays) {
           let active = arrays.filter(a => a.length > 0);
           const merged = [];
           while (active.length > 1) {
             const chosenIdx = await askUser(active.map(a => a.at(0)));
             if (mySession !== activeSessionId) return [];
-merged.push(active[chosenIdx].shift());
+            merged.push(active[chosenIdx].shift());
 active = active.filter(a => a.length > 0);
 }
 if (active.length === 1) merged.push(...active);
@@ -1349,18 +1349,22 @@ renderResultScreen("🏆 最終決戦 総合ランキング", finalRanking, fals
 }
 runFinalSession();
 }
-function resetAllData() {
-if (confirm("保存されているすべての部門結果・中断データ・最終決戦データを削除しますか？")) {
-Object.keys(DEPARTMENTS).forEach(key => {
-localStorage.removeItem(deremas_v3_${key});
-localStorage.removeItem(deremas_temp_${key});
-});
-localStorage.removeItem("deremas_v3_final");
-localStorage.removeItem("deremas_temp_final");
-initMenu();
-}
-}
-initMenu();
-   </script>
+    function resetAllData() {
+      if (confirm("保存されているすべての部門結果・中断データ・最終決戦データを削除しますか？")) {
+        Object.keys(DEPARTMENTS).forEach(key => {
+          localStorage.removeItem(`deremas_v3_${key}`);
+          localStorage.removeItem(`deremas_temp_${key}`);
+        });
+        localStorage.removeItem("deremas_v3_final");
+        localStorage.removeItem("deremas_temp_final");
+        initMenu();
+      }
+    }
+
+    initMenu();
+  </script>
 </body>
-</html> 
+</html>
+
+
+

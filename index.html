@@ -6,24 +6,13 @@
 <title>デレマス楽曲ソート | 473曲ランキングメーカー</title>
 <style>
   :root {
-    --bg: #f0f4f8;
-    --card-bg: #ffffff;
-    --text: #2c3e50;
-    --sub-text: #607d8b;
-    --primary: #2980b9;
-    --primary-light: #ebf5fb;
-    --border: #dce4ec;
+    --bg: #f0f4f8; --card-bg: #ffffff; --text: #2c3e50; --sub-text: #607d8b;
+    --primary: #2980b9; --primary-light: #ebf5fb; --border: #dce4ec;
     --shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
   }
-  [data-theme="cute"] {
-    --bg: #fff5f8; --primary: #e84393; --primary-light: #ffeef4; --border: #fad3e2;
-  }
-  [data-theme="cool"] {
-    --bg: #eef2f9; --primary: #1e3799; --primary-light: #e5ecfa; --border: #cad6f0;
-  }
-  [data-theme="passion"] {
-    --bg: #fff9ee; --primary: #e67e22; --primary-light: #fef2e4; --border: #fae0c3;
-  }
+  [data-theme="cute"] { --bg: #fff5f8; --primary: #e84393; --primary-light: #ffeef4; --border: #fad3e2; }
+  [data-theme="cool"] { --bg: #eef2f9; --primary: #1e3799; --primary-light: #e5ecfa; --border: #cad6f0; }
+  [data-theme="passion"] { --bg: #fff9ee; --primary: #e67e22; --primary-light: #fef2e4; --border: #fae0c3; }
   [data-theme="dark"] {
     --bg: #12161f; --card-bg: #1e2433; --text: #ecf0f1; --sub-text: #95a5a6;
     --primary: #3498db; --primary-light: #25334a; --border: #2f394d; --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
@@ -36,14 +25,14 @@
     transition: background 0.25s, color 0.25s;
   }
   .container {
-    max-width: 560px; margin: 10px auto; background: var(--card-bg); padding: 24px 18px;
+    max-width: 560px; margin: 10px auto; background: var(--card-bg); padding: 22px 16px;
     border-radius: 18px; box-shadow: var(--shadow); border: 1px solid var(--border);
   }
   h1 { font-size: 20px; color: var(--primary); margin: 0 0 6px; letter-spacing: 0.03em; }
   h2 { font-size: 18px; margin: 0 0 8px; }
   .subtitle { font-size: 12px; color: var(--sub-text); margin: 0 0 16px; line-height: 1.5; }
 
-  .theme-bar { display: flex; justify-content: center; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+  .theme-bar { display: flex; justify-content: center; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
   .theme-pill {
     padding: 5px 10px; font-size: 11px; font-weight: bold; border-radius: 20px;
     border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer;
@@ -66,7 +55,7 @@
   .final-btn {
     width: 100%; padding: 16px; margin-top: 18px; font-size: 15px; font-weight: bold;
     border-radius: 12px; border: none; background: linear-gradient(135deg, #e74c3c, #c0392b);
-    color: #fff; cursor: pointer; box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3); transition: 0.15s;
+    color: #fff; cursor: pointer; box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
   }
   .final-btn:disabled { background: var(--border); color: var(--sub-text); box-shadow: none; cursor: not-allowed; }
 
@@ -78,9 +67,9 @@
   .song-btn {
     position: relative; padding: 18px 10px; font-size: 14px; font-weight: bold; cursor: pointer;
     background: var(--card-bg); color: var(--text); border: 2px solid var(--border);
-    border-radius: 14px; min-height: 92px; transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    border-radius: 14px; min-height: 92px; transition: transform 0.1s, border-color 0.15s;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    word-break: break-word; line-height: 1.4; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    word-break: break-word; line-height: 1.4;
   }
   .song-btn:active { transform: scale(0.97); }
   .jacket-img { width: 88px; height: 88px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
@@ -90,11 +79,75 @@
     background: #f1c40f; color: #222; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
   }
 
-  ol { text-align: left; padding-left: 30px; max-height: 58vh; overflow-y: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 12px 0; }
-  li { padding: 10px 4px; border-bottom: 1px solid var(--border); font-size: 14px; }
+  /* 結果画面のコントロール */
+  .mode-tabs { display: flex; gap: 6px; justify-content: center; margin: 12px 0; }
+  .mode-tab {
+    flex: 1; padding: 10px; font-size: 13px; font-weight: bold; border-radius: 10px;
+    border: 2px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer;
+  }
+  .mode-tab.active { border-color: var(--primary); background: var(--primary); color: #fff; }
+
+  .action-row { display: flex; gap: 8px; margin: 12px 0; }
+  .save-img-btn {
+    flex: 1; padding: 12px; font-size: 13px; font-weight: bold; border-radius: 10px; border: none;
+    background: var(--primary); color: #fff; cursor: pointer;
+  }
+  .x-share-btn {
+    flex: 1; padding: 12px; font-size: 13px; font-weight: bold; border-radius: 10px; border: none;
+    background: #0f1419; color: #fff; cursor: pointer;
+  }
+
+  /* リスト表示 */
+  ol { text-align: left; padding-left: 28px; max-height: 52vh; overflow-y: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 10px 0; }
+  li { padding: 9px 4px; border-bottom: 1px solid var(--border); font-size: 14px; }
   li.top-cut { background: rgba(241, 196, 15, 0.1); font-weight: bold; }
-  .result-row { display: flex; align-items: center; gap: 10px; }
-  .mini-jacket { width: 36px; height: 36px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+  .result-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .result-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+  .mini-jacket { width: 38px; height: 38px; object-fit: cover; border-radius: 6px; flex-shrink: 0; border: 1px solid var(--border); }
+  .photo-btn {
+    padding: 5px 8px; font-size: 11px; font-weight: bold; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; flex-shrink: 0;
+  }
+
+  /* ツリーマップ（面積タイル）表示 */
+  .treemap-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+    margin: 12px 0; padding: 8px; background: var(--bg); border-radius: 12px; border: 1px solid var(--border);
+  }
+  .tm-tile {
+    position: relative; border-radius: 8px; padding: 8px 6px; color: #fff; font-weight: bold;
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+    text-align: left; overflow: hidden; background-size: cover; background-position: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.12); cursor: pointer;
+  }
+  .tm-tile::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.2) 60%, rgba(0,0,0,0.1) 100%);
+  }
+  .tm-tile > * { position: relative; z-index: 1; }
+  .tm-rank { font-size: 11px; background: rgba(255,255,255,0.25); padding: 1px 6px; border-radius: 4px; margin-bottom: 3px; }
+  .tm-title { font-size: 12px; line-height: 1.25; word-break: break-word; }
+  /* 順位ごとのタイルサイズ（6列グリッド） */
+  .tm-r1 { grid-column: span 6; min-height: 125px; }
+  .tm-r1 .tm-title { font-size: 17px; }
+  .tm-r2, .tm-r3 { grid-column: span 3; min-height: 95px; }
+  .tm-r2 .tm-title, .tm-r3 .tm-title { font-size: 14px; }
+  .tm-r4, .tm-r5, .tm-r6 { grid-column: span 2; min-height: 80px; }
+  .tm-r7, .tm-r8, .tm-r9, .tm-r10 { grid-column: span 3; min-height: 62px; }
+  .tm-r11, .tm-r12, .tm-r13, .tm-r14, .tm-r15 { grid-column: span 2; min-height: 56px; }
+  .tm-r11 .tm-title, .tm-r12 .tm-title, .tm-r13 .tm-title, .tm-r14 .tm-title, .tm-r15 .tm-title { font-size: 10px; }
+
+  /* 画像保存モーダル */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none;
+    align-items: center; justify-content: center; padding: 16px; z-index: 999;
+  }
+  .modal-box {
+    background: var(--card-bg); padding: 18px; border-radius: 16px; max-width: 440px; width: 100%;
+    max-height: 90vh; overflow-y: auto; text-align: center;
+  }
+  .generated-img { width: 100%; border-radius: 10px; border: 1px solid var(--border); margin: 10px 0; }
+
   .sub-btn {
     margin-top: 12px; padding: 10px 18px; font-size: 13px; font-weight: bold; cursor: pointer;
     border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
@@ -103,6 +156,9 @@
 </style>
 </head>
 <body>
+
+  <!-- 画像差し替え用の隠しファイル入力 -->
+  <input type="file" id="hidden-file-input" accept="image/*" style="display:none;">
 
   <div id="menu-screen" class="container">
     <h1>✨ デレマス楽曲ソート ✨</h1>
@@ -118,7 +174,7 @@
 
     <div id="dept-list"></div>
     <button id="final-btn" class="final-btn" onclick="startFinal()" disabled>🔥 全部門トップ15 最終決戦を始める</button>
-    <div id="final-view-area" style="margin-top: 10px;"></div>
+       <div id="final-view-area" style="margin-top: 10px;"></div>
     <div style="margin-top: 25px; border-top: 1px solid var(--border); padding-top: 15px;">
       <button onclick="resetAllData()" style="font-size: 12px; color: var(--sub-text); background: none; border: none; text-decoration: underline; cursor: pointer;">すべての保存データをリセットする</button>
     </div>
@@ -139,13 +195,34 @@
 
   <div id="result-screen" class="container" style="display:none;">
     <h2 id="result-title">結果発表</h2>
-    <p id="result-note" style="font-size: 12px; color: #e67e22;"></p>
+    <p id="result-note" style="font-size: 12px; color: #e67e22; margin: 4px 0;"></p>
+    <p style="font-size: 11px; color: var(--sub-text); margin: 2px 0 8px;">※各曲の「📸 画像」からiPhoneのジャケット写真をはめ込めます</p>
+
+    <div class="mode-tabs">
+      <button id="tab-list" class="mode-tab active" onclick="switchResultMode('list')">📋 ランキング表</button>
+      <button id="tab-treemap" class="mode-tab" onclick="switchResultMode('treemap')">🧱 ツリーマップ</button>
+    </div>
+
+    <div class="action-row">
+      <button class="save-img-btn" onclick="generateResultImage()">🖼️ 結果画像を生成・保存</button>
+      <button class="x-share-btn" onclick="shareToX()">𝕏 結果をポスト</button>
+    </div>
+
     <ol id="ranking-list"></ol>
     <button class="dept-btn" style="width:100%; text-align:center; margin-top:15px;" onclick="backToMenu()">メニューへ戻る</button>
   </div>
 
+  <div id="img-modal" class="modal-overlay" onclick="if(event.target===this) closeImgModal()">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px; font-size:16px;">✨ 結果画像が完成しました！</h3>
+      <p style="font-size:12px; color:var(--sub-text); margin:0;">下の画像を<strong>長押し</strong>して「写真に保存」できます</p>
+      <img id="preview-generated-img" class="generated-img" alt="結果画像">
+      <button class="dept-btn" style="width:100%; text-align:center;" onclick="closeImgModal()">閉じる</button>
+    </div>
+  </div>
+
   <script>
-    const RAW_DATA = `
+ const RAW_DATA = `
 Never say never|solo|
 あんずのうた|solo|
 ショコラ・ティアラ|solo|
@@ -274,7 +351,7 @@ Bloody Festa|solo|
 青空リレーション|solo|
 PANDEMIC ALONE|solo|
 にょわにょわーるど☆|solo|
-cherry*merry*cherry|solo|
+cherrymerrycherry|solo|
 スローライフ・ファンタジー|solo|
 Frozen Tears|solo|
 メルヘン∞メタモルフォーゼ！|solo|
@@ -601,6 +678,19 @@ Cookie Dough|unit|
       unit: "ユニット曲部門"
     };
 
+    // 結果画面の状態管理変数
+    let currentResultTitle = "";
+    let currentResultData = [];
+    let currentHighlightTopN = false;
+    let currentResultMode = "list"; // "list" or "treemap"
+    const customImages = {}; // ユーザーがiPhoneから差し替えた画像(DataURL)を一時保持
+
+    function getSongImage(title) {
+      if (customImages[title]) return customImages[title];
+      const songObj = ALL_SONGS.find(s => s.title === title);
+      return (songObj && songObj.img) ? songObj.img : "";
+    }
+
     function setTheme(themeName) {
       document.documentElement.setAttribute("data-theme", themeName);
       localStorage.setItem("deremas_theme", themeName);
@@ -689,49 +779,285 @@ Cookie Dough|unit|
         finalViewArea.appendChild(fViewBtn);
       }
     }
-
-    function showSavedResult(key) {
+        function showSavedResult(key) {
       const data = JSON.parse(localStorage.getItem(`deremas_v3_${key}`));
       const isFinal = (key === "final");
       const title = isFinal ? "🏆 最終決戦 総合ランキング" : `${DEPARTMENTS[key]} ランキング`;
       renderResultScreen(title, data, !isFinal);
     }
 
+    function switchResultMode(mode) {
+      currentResultMode = mode;
+      document.getElementById("tab-list").classList.toggle("active", mode === "list");
+      document.getElementById("tab-treemap").classList.toggle("active", mode === "treemap");
+      drawResultList();
+    }
+
     function renderResultScreen(title, rankingArray, highlightTopN) {
+      currentResultTitle = title;
+      currentResultData = rankingArray;
+      currentHighlightTopN = highlightTopN;
       document.getElementById("result-title").innerText = title;
       document.getElementById("result-note").innerText = highlightTopN ? `※上位 ${TOP_N} 曲が最終決戦へ進出します` : "";
-      const list = document.getElementById("ranking-list");
-      list.innerHTML = "";
-      rankingArray.forEach((item, index) => {
-        const li = document.createElement("li");
-        if (highlightTopN && index < TOP_N) li.className = "top-cut";
-        
-        const songTitle = item.score !== undefined ? item.title : item;
-        const scoreText = item.score !== undefined ? ` (${item.score}pt)` : "";
-        const songObj = ALL_SONGS.find(s => s.title === songTitle);
-
-        if (songObj && songObj.img) {
-          li.innerHTML = `<div class="result-row"><img src="${songObj.img}" class="mini-jacket" onerror="this.style.display='none'"><span>${songTitle}${scoreText}</span></div>`;
-        } else {
-          li.innerText = `${songTitle}${scoreText}`;
-        }
-        list.appendChild(li);
-      });
+      switchResultMode(currentResultMode);
       showScreen("result-screen");
     }
 
-    let currentUndoAction = null;
-    let currentSaveAction = null;
-
-    function handleUndo() {
-      if (currentUndoAction) currentUndoAction();
+    function triggerPhotoUpload(songTitle) {
+      const fileInput = document.getElementById("hidden-file-input");
+      fileInput.value = "";
+      fileInput.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          customImages[songTitle] = ev.target.result;
+          drawResultList();
+        };
+        reader.readAsDataURL(file);
+      };
+      fileInput.click();
     }
 
-    function handleSaveAndExit() {
-      if (currentSaveAction) currentSaveAction();
-      backToMenu();
+    function drawResultList() {
+      const container = document.getElementById("ranking-list");
+      container.innerHTML = "";
+
+      if (currentResultMode === "list") {
+        container.style.display = "block";
+        container.className = "";
+        currentResultData.forEach((item, index) => {
+          const li = document.createElement("li");
+          if (currentHighlightTopN && index < TOP_N) li.className = "top-cut";
+
+          const songTitle = item.score !== undefined ? item.title : item;
+          const scoreText = item.score !== undefined ? ` (${item.score}pt)` : "";
+          const imgSrc = getSongImage(songTitle);
+
+          const row = document.createElement("div");
+          row.className = "result-row";
+
+          const left = document.createElement("div");
+          left.className = "result-left";
+          if (imgSrc) {
+            const img = document.createElement("img");
+            img.src = imgSrc;
+            img.className = "mini-jacket";
+            img.onerror = () => { img.style.display = "none"; };
+            left.appendChild(img);
+          }
+          const span = document.createElement("span");
+          span.innerText = `${songTitle}${scoreText}`;
+          left.appendChild(span);
+
+          row.appendChild(left);
+
+          // 上位30曲までは「📸 画像」ボタンを表示
+          if (index < 30) {
+            const pBtn = document.createElement("button");
+            pBtn.className = "photo-btn";
+            pBtn.innerText = "📸 画像";
+            pBtn.onclick = () => triggerPhotoUpload(songTitle);
+            row.appendChild(pBtn);
+          }
+
+          li.appendChild(row);
+          container.appendChild(li);
+        });
+      } else {
+        // ツリーマップ表示（上位15曲を面積タイルで表示）
+        container.style.display = "grid";
+        container.className = "treemap-grid";
+        const topItems = currentResultData.slice(0, 15);
+        const fallbackColors = ["#2980b9", "#e84393", "#e67e22", "#16a085", "#8e44ad", "#2c3e50"];
+
+        topItems.forEach((item, index) => {
+          const songTitle = item.score !== undefined ? item.title : item;
+          const imgSrc = getSongImage(songTitle);
+
+          const tile = document.createElement("div");
+          tile.className = `tm-tile tm-r${index + 1}`;
+          if (imgSrc) {
+            tile.style.backgroundImage = `url('${imgSrc}')`;
+          } else {
+            tile.style.backgroundColor = fallbackColors[index % fallbackColors.length];
+          }
+          tile.title = "タップしてジャケット画像を差し替え";
+          tile.onclick = () => triggerPhotoUpload(songTitle);
+
+          tile.innerHTML = `<div class="tm-rank">${index + 1}位</div><div class="tm-title">${songTitle}</div>`;
+          container.appendChild(tile);
+        });
+      }
     }
-    function startQualifier(deptKey) {
+
+    // HTML5 Canvasで結果画像を生成してモーダル表示
+    async function generateResultImage() {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      const theme = localStorage.getItem("deremas_theme") || "default";
+
+      const themeColors = {
+        default: { bg: "#f0f4f8", card: "#ffffff", primary: "#2980b9", text: "#2c3e50", sub: "#607d8b" },
+        cute:    { bg: "#fff5f8", card: "#ffffff", primary: "#e84393", text: "#2c3e50", sub: "#88546d" },
+        cool:    { bg: "#eef2f9", card: "#ffffff", primary: "#1e3799", text: "#1e272e", sub: "#576574" },
+        passion: { bg: "#fff9ee", card: "#ffffff", primary: "#e67e22", text: "#2c3e50", sub: "#8c6239" },
+        dark:    { bg: "#12161f", card: "#1e2433", primary: "#3498db", text: "#ecf0f1", sub: "#95a5a6" }
+      };
+      const pal = themeColors[theme] || themeColors.default;
+
+      const W = 800;
+      const topList = currentResultData.slice(0, currentResultMode === "treemap" ? 15 : 10);
+      const H = currentResultMode === "treemap" ? 860 : (170 + topList.length * 64);
+      canvas.width = W;
+      canvas.height = H;
+
+      // 背景塗りつぶし
+      ctx.fillStyle = pal.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // ヘッダー
+      ctx.fillStyle = pal.primary;
+      ctx.font = "bold 30px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(currentResultTitle, W / 2, 58);
+
+      ctx.fillStyle = pal.sub;
+      ctx.font = "18px sans-serif";
+      ctx.fillText("デレマス楽曲ソート (全473曲)", W / 2, 92);
+
+      // 画像読み込みヘルパー
+      const loadImg = (src) => new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+
+      if (currentResultMode === "list") {
+        // ランキング表（TOP10）を描画
+        for (let i = 0; i < topList.length; i++) {
+          const item = topList[i];
+          const songTitle = item.score !== undefined ? item.title : item;
+          const y = 120 + i * 64;
+
+          ctx.fillStyle = pal.card;
+          ctx.beginPath();
+          ctx.roundRect(40, y, W - 80, 54, 10);
+          ctx.fill();
+
+          // 順位バッジ
+          ctx.fillStyle = i === 0 ? "#f1c40f" : (i === 1 ? "#bdc3c7" : (i === 2 ? "#e67e22" : pal.primary));
+          ctx.beginPath();
+          ctx.roundRect(52, y + 10, 46, 34, 8);
+          ctx.fill();
+
+          ctx.fillStyle = i < 2 ? "#222" : "#fff";
+          ctx.font = "bold 18px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`${i + 1}`, 75, y + 34);
+
+          let textX = 115;
+          const img = await loadImg(getSongImage(songTitle));
+          if (img) {
+            ctx.drawImage(img, 110, y + 5, 44, 44);
+            textX = 166;
+          }
+
+          ctx.fillStyle = pal.text;
+          ctx.font = "bold 20px sans-serif";
+          ctx.textAlign = "left";
+          const maxTextW = W - textX - 60;
+          ctx.fillText(songTitle, textX, y + 35, maxTextW);
+        }
+      } else {
+        // ツリーマップ（TOP15）をCanvasに描画
+        const layout = [
+          { x: 40,  y: 120, w: 720, h: 190 }, // 1位
+          { x: 40,  y: 318, w: 356, h: 140 }, // 2位
+          { x: 404, y: 318, w: 356, h: 140 }, // 3位
+          { x: 40,  y: 466, w: 235, h: 115 }, // 4位
+          { x: 283, y: 466, w: 235, h: 115 }, // 5位
+          { x: 525, y: 466, w: 235, h: 115 }, // 6位
+          { x: 40,  y: 589, w: 356, h: 85 },  // 7位
+          { x: 404, y: 589, w: 356, h: 85 },  // 8位
+          { x: 40,  y: 682, w: 356, h: 85 },  // 9位
+          { x: 404, y: 682, w: 356, h: 85 },  // 10位
+          { x: 40,  y: 775, w: 138, h: 65 },  // 11位
+          { x: 185, y: 775, w: 138, h: 65 },  // 12位
+          { x: 331, y: 775, w: 138, h: 65 },  // 13位
+          { x: 476, y: 775, w: 138, h: 65 },  // 14位
+          { x: 622, y: 775, w: 138, h: 65 }   // 15位
+        ];
+        const tileColors = ["#2980b9", "#e84393", "#e67e22", "#16a085", "#8e44ad", "#2c3e50"];
+
+        for (let i = 0; i < Math.min(topList.length, layout.length); i++) {
+          const item = topList[i];
+          const songTitle = item.score !== undefined ? item.title : item;
+          const box = layout[i];
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(box.x, box.y, box.w, box.h, 12);
+          ctx.clip();
+
+          const img = await loadImg(getSongImage(songTitle));
+          if (img) {
+            ctx.drawImage(img, box.x, box.y, box.w, box.h);
+          } else {
+            ctx.fillStyle = tileColors[i % tileColors.length];
+            ctx.fillRect(box.x, box.y, box.w, box.h);
+          }
+
+          // 下部グラデーション
+          const grad = ctx.createLinearGradient(0, box.y, 0, box.y + box.h);
+          grad.addColorStop(0, "rgba(0,0,0,0.1)");
+          grad.addColorStop(1, "rgba(0,0,0,0.8)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(box.x, box.y, box.w, box.h);
+
+          // 順位＆曲名
+          ctx.fillStyle = "#fff";
+          ctx.font = i === 0 ? "bold 18px sans-serif" : "bold 13px sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillText(`${i + 1}位`, box.x + 12, box.y + box.h - (i === 0 ? 44 : 28));
+
+          ctx.font = i === 0 ? "bold 26px sans-serif" : (i < 6 ? "bold 18px sans-serif" : "bold 14px sans-serif");
+          ctx.fillText(songTitle, box.x + 12, box.y + box.h - 12, box.w - 24);
+          ctx.restore();
+        }
+      }
+
+      const dataUrl = canvas.toDataURL("image/png");
+      document.getElementById("preview-generated-img").src = dataUrl;
+      document.getElementById("img-modal").style.display = "flex";
+    }
+
+    function closeImgModal() {
+      document.getElementById("img-modal").style.display = "none";
+    }
+
+    function shareToX() {
+const top5 = currentResultData.slice(0, 5).map((item, idx) => {
+const title = item.score !== undefined ? item.title : item;
+return ${idx + 1}位：${title};
+}).join("\n");
+const text = 【${currentResultTitle}】\n${top5}\n\n#デレマス楽曲ソート\n;
+const url = encodeURIComponent(window.location.href);
+window.open(https://twitter.com{encodeURIComponent(text)}&url=${url}, "_blank");
+}
+let currentUndoAction = null;
+let currentSaveAction = null;
+function handleUndo() {
+if (currentUndoAction) currentUndoAction();
+}
+function handleSaveAndExit() {
+if (currentSaveAction) currentSaveAction();
+backToMenu();
+}
+                function startQualifier(deptKey) {
       const rawList = ALL_SONGS.filter(s => s.dept === deptKey);
       let pool = rawList.map(s => ({ title: s.title, img: s.img, score: 1500, count: 0 }));
       const maxRounds = Math.ceil((pool.length * APPEAR_PER_SONG) / 4);
@@ -844,8 +1170,9 @@ Cookie Dough|unit|
         currentFour.forEach((song, idx) => {
           const btn = document.createElement("button");
           btn.className = "song-btn" + (firstIdx === idx ? " rank-1" : "");
-          if (song.img) {
-            btn.innerHTML = `<img src="${song.img}" class="jacket-img" onerror="this.style.display='none'"><span>${song.title}</span>`;
+          const imgSrc = getSongImage(song.title);
+          if (imgSrc) {
+            btn.innerHTML = `<img src="${imgSrc}" class="jacket-img" onerror="this.style.display='none'"><span>${song.title}</span>`;
           } else {
             btn.innerText = song.title;
           }
@@ -914,7 +1241,8 @@ Cookie Dough|unit|
         nextRound();
       }
     }
-      async function startFinal() {
+
+    async function startFinal() {
       let finalists = [];
       Object.keys(DEPARTMENTS).forEach(key => {
         const saved = JSON.parse(localStorage.getItem(`deremas_v3_${key}`));
@@ -985,9 +1313,9 @@ Cookie Dough|unit|
             candidates.forEach((title, idx) => {
               const btn = document.createElement("button");
               btn.className = "song-btn";
-              const songObj = ALL_SONGS.find(s => s.title === title);
-              if (songObj && songObj.img) {
-                btn.innerHTML = `<img src="${songObj.img}" class="jacket-img" onerror="this.style.display='none'"><span>${title}</span>`;
+              const imgSrc = getSongImage(title);
+              if (imgSrc) {
+                btn.innerHTML = `<img src="${imgSrc}" class="jacket-img" onerror="this.style.display='none'"><span>${title}</span>`;
               } else {
                 btn.innerText = title;
               }
@@ -1006,50 +1334,42 @@ Cookie Dough|unit|
           while (active.length > 1) {
             const chosenIdx = await askUser(active.map(a => a));
             if (mySession !== activeSessionId) return [];
-            merged.push(active[chosenIdx].shift());
-            active = active.filter(a => a.length > 0);
-          }
-          if (active.length === 1) merged.push(...active);
-          return merged;
-        }
-
-        async function fourWayMergeSort(arr) {
-          if (arr.length <= 1) return arr;
-          const size = Math.ceil(arr.length / 4);
-          const s1 = await fourWayMergeSort(arr.slice(0, size));
-          const s2 = await fourWayMergeSort(arr.slice(size, size * 2));
-          const s3 = await fourWayMergeSort(arr.slice(size * 2, size * 3));
-          const s4 = await fourWayMergeSort(arr.slice(size * 3));
-          return await mergeFour([s1, s2, s3, s4]);
-        }
-
-        const finalRanking = await fourWayMergeSort([...initialShuffled]);
-        if (mySession === activeSessionId) {
-          localStorage.setItem("deremas_v3_final", JSON.stringify(finalRanking));
-          localStorage.removeItem("deremas_temp_final");
-          renderResultScreen("🏆 最終決戦 総合ランキング", finalRanking, false);
-        }
-      }
-
-      runFinalSession();
-    }
-
-    function resetAllData() {
-      if (confirm("保存されているすべての部門結果・中断データ・最終決戦データを削除しますか？")) {
-        Object.keys(DEPARTMENTS).forEach(key => {
-          localStorage.removeItem(`deremas_v3_${key}`);
-          localStorage.removeItem(`deremas_temp_${key}`);
-        });
-        localStorage.removeItem("deremas_v3_final");
-        localStorage.removeItem("deremas_temp_final");
-        initMenu();
-      }
-    }
-
-    initMenu();
-  </script>
+merged.push(active[chosenIdx].shift());
+active = active.filter(a => a.length > 0);
+}
+if (active.length === 1) merged.push(...active);
+return merged;
+}
+async function fourWayMergeSort(arr) {
+if (arr.length <= 1) return arr;
+const size = Math.ceil(arr.length / 4);
+const s1 = await fourWayMergeSort(arr.slice(0, size));
+const s2 = await fourWayMergeSort(arr.slice(size, size * 2));
+const s3 = await fourWayMergeSort(arr.slice(size * 2, size * 3));
+const s4 = await fourWayMergeSort(arr.slice(size * 3));
+return await mergeFour([s1, s2, s3, s4]);
+}
+const finalRanking = await fourWayMergeSort([...initialShuffled]);
+if (mySession === activeSessionId) {
+localStorage.setItem("deremas_v3_final", JSON.stringify(finalRanking));
+localStorage.removeItem("deremas_temp_final");
+renderResultScreen("🏆 最終決戦 総合ランキング", finalRanking, false);
+}
+}
+runFinalSession();
+}
+function resetAllData() {
+if (confirm("保存されているすべての部門結果・中断データ・最終決戦データを削除しますか？")) {
+Object.keys(DEPARTMENTS).forEach(key => {
+localStorage.removeItem(deremas_v3_${key});
+localStorage.removeItem(deremas_temp_${key});
+});
+localStorage.removeItem("deremas_v3_final");
+localStorage.removeItem("deremas_temp_final");
+initMenu();
+}
+}
+initMenu();
+   </script>
 </body>
-</html>
-  
-
-
+</html> 

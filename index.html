@@ -904,7 +904,7 @@
             merged.push(active[chosenIdx].shift());
             active = active.filter(a => a.length > 0);
           }
-          if (active.length === 1) merged.push(...active);
+                    if (active.length === 1) merged.push(...active.at(0));
           return merged;
         }
 

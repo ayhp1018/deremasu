@@ -153,6 +153,7 @@
 <body>
 
   <input type="file" id="hidden-file-input" accept="image/*" style="display:none;">
+
   <div id="menu-screen" class="container">
     <h1>✨ デレマス楽曲ソート ✨</h1>
     <p class="subtitle">各部門の予選（2位まで選ぶ高速方式）を完了すると、<br>上位15曲ずつによる最終決戦が解放されます。</p>
@@ -214,502 +215,9 @@
     </div>
   </div>
 
+  <script src="songs.js"></script>
   <script>
-    const RAW_DATA = `
-  <div id="menu-screen" class="container">
-    <h1>✨ デレマス楽曲ソート ✨</h1>
-    <p class="subtitle">各部門の予選（2位まで選ぶ高速方式）を完了すると、<br>上位15曲ずつによる最終決戦が解放されます。</p>
-    
-    <div class="theme-bar" id="theme-bar">
-      <button class="theme-pill" data-t="default" onclick="setTheme('default')">💎 CGブルー</button>
-      <button class="theme-pill" data-t="cute" onclick="setTheme('cute')">🎀 キュート</button>
-      <button class="theme-pill" data-t="cool" onclick="setTheme('cool')">❄️ クール</button>
-      <button class="theme-pill" data-t="passion" onclick="setTheme('passion')">☀️ パッション</button>
-      <button class="theme-pill" data-t="dark" onclick="setTheme('dark')">🌙 ダーク</button>
-    </div>
-
-    <div id="dept-list"></div>
-    <button id="final-btn" class="final-btn" onclick="startFinal()" disabled>🔥 全部門トップ15 最終決戦を始める</button>
-    <div id="final-view-area" style="margin-top: 10px;"></div>
-    <div style="margin-top: 25px; border-top: 1px solid var(--border); padding-top: 15px;">
-      <button onclick="resetAllData()" style="font-size: 12px; color: var(--sub-text); background: none; border: none; text-decoration: underline; cursor: pointer;">すべての保存データをリセットする</button>
-    </div>
-  </div>
-
-  <div id="sort-screen" class="container" style="display:none;">
-    <h2 id="sort-title">部門名</h2>
-    <div id="status-text" style="font-size: 13px; color: var(--sub-text);">進行状況</div>
-    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-    <div class="guide" id="guide-text"></div>
-    <div class="grid" id="choices"></div>
-    <div id="sub-actions" style="margin-top: 12px;"></div>
-    <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
-      <button id="undo-btn" class="sub-btn" style="margin-top: 0;" onclick="handleUndo()" disabled>↩️ 一つ前に戻る</button>
-      <button class="sub-btn" style="margin-top: 0; border-color: var(--primary); color: var(--primary);" onclick="handleSaveAndExit()">💾 保存して中断</button>
-    </div>
-  </div>
-
-  <div id="result-screen" class="container" style="display:none;">
-    <h2 id="result-title">結果発表</h2>
-    <p id="result-note" style="font-size: 12px; color: #e67e22; margin: 4px 0;"></p>
-    <p style="font-size: 11px; color: var(--sub-text); margin: 2px 0 8px;">※各曲の「📸 画像」からiPhoneのジャケット写真をはめ込めます</p>
-
-    <div class="mode-tabs">
-      <button id="tab-list" class="mode-tab active" onclick="switchResultMode('list')">📋 ランキング表</button>
-      <button id="tab-treemap" class="mode-tab" onclick="switchResultMode('treemap')">🧱 ツリーマップ</button>
-    </div>
-
-    <div class="action-row">
-      <button class="save-img-btn" onclick="generateResultImage()">🖼️ 結果画像を生成・保存</button>
-      <button class="x-share-btn" onclick="shareToX()">𝕏 結果をポスト</button>
-    </div>
-
-    <ol id="ranking-list"></ol>
-    <button class="dept-btn" style="width:100%; text-align:center; margin-top:15px;" onclick="backToMenu()">メニューへ戻る</button>
-  </div>
-
-  <div id="img-modal" class="modal-overlay" onclick="if(event.target===this) closeImgModal()">
-    <div class="modal-box">
-      <h3 style="margin:0 0 6px; font-size:16px;">✨ 結果画像が完成しました！</h3>
-      <p style="font-size:12px; color:var(--sub-text); margin:0;">下の画像を<strong>長押し</strong>して「写真に保存」できます</p>
-      <img id="preview-generated-img" class="generated-img" alt="結果画像">
-            <button class="dept-btn" style="width:100%; text-align:center;" onclick="closeImgModal()">閉じる</button>
-    </div>
-  </div>
-
-  <script>
-    const RAW_DATA = `
-Never say never|solo|
-あんずのうた|solo|
-ショコラ・ティアラ|solo|
-こいかぜ|solo|
-DOKIDOKIリズム|solo|
-華蕾夢ミル狂詩曲〜魂ノ導〜|solo|
-おねだり Shall We 〜?|solo|
-ましゅまろ☆キッス|solo|
-TOKIMEKIエスカレート|solo|
-S(mile)ING!|solo|
-Naked Romance|solo|
-Twilight Sky|solo|
-アップルパイ・プリンセス|solo|
-Angel Breeze|solo|
-ミツボシ☆☆★|solo|
-お願い! シンデレラ|unit|
-熱血乙女A|solo|
-Romantic Now|solo|
-メルヘンデビュー!|solo|
-ヴィーナスシンドローム|solo|
-To my darling…|solo|
-輝く世界の魔法|unit|
-エヴリデイドリーム|solo|
-小さな恋の密室事件|solo|
-風色メロディ|solo|
-You're stars shine on me|solo|
-お散歩カメラ|solo|
-毒茸伝説|solo|
-2nd SIDE|solo|
-薄荷 -ハッカ-|solo|
-花簪 HANAKANZASHI|solo|
-ミラクルテレパシー|solo|
-We're the friends!|unit|
-メッセージ|unit|
-Bright Blue|solo|
-気持ちいいよね 一等賞！|solo|
-き・ま・ぐ・れ☆Cafe au lait!|solo|
-Hotel Moonside|solo|
-みんなのきもち|solo|
-Absolute NIne|unit|
-つぼみ|unit|
-in fact|solo|
-Can't stop!!|solo|
-秘密のトワレ|solo|
-青の一番星|solo|
-ラヴィアンローズ|solo|
-Radio Happy|solo|
-恋色エナジー|solo|
-共鳴世界の存在論|solo|
-lilac time|solo|
-恋のHamburg♪|solo|
-Take me☆Take you|unit|
-キミのそばでずっと|unit|
-EVERMORE|unit|
-追い風Running|solo|
-One Life|solo|
-祈りの花|solo|
-恋が咲く季節|unit|
-always|unit|
-楽園|solo|
-Last Kiss|solo|
-おんなの道は星の道|solo|
-Trust me|unit|
-君への詩|unit|
-谷の底で咲く花は|solo|
-もりのくにから|solo|
-しゅがーはぁと☆レボリューション|solo|
-夢をのぞいたら|unit|
-Sun! High! Gold!|unit|
-Claw My Heart|solo|
-あらかねの器|solo|
-OTAHEN アンセム|solo|
-Never ends|unit|
-Brand new!|unit|
-Beat of the Night|solo|
-＃HE4DSHOT|solo|
-14平米にスーベニア|solo|
-EVERLASTING|unit|
-キセキの証|unit|
-Let's Sail Away!!!|unit|
-ココカラミライヘ！|unit|
-トキメキは赤くて甘い|solo|
-Packing Her Favorite|solo|
-ソウソウ|solo|
-セレブレイト・スターレイル|solo|
-ノーチラスソナー -Nautilus Sonar-|solo|
-サイン・オブ・ホープ|solo|
-Dreamy Anniversary|unit|
-Next Chapter|unit|
-パジャマジャマ|unit|
-この恋の解を答えなさい|unit|
-WINTER and WINDOW|unit|
-Clock Hands|solo|
-にんぎょひめ練習中！|solo|
-あの子が街に来なサンタ|solo|
-Numberless|solo|
-メサイア|solo|
-千夜一夜|solo|
-HOURGLASS|unit|
-Nation Blue|unit|
-Orange Sapphire|unit|
-アタシポンコツアンドロイド|unit|
-ススメ☆オトメ ～jewel parade～|unit|
-オルゴールの小箱|unit|
-絶対特権主張しますっ！|unit|
-パステルピンクな恋|unit|
-ゴキゲンParty Night|unit|
-明日また会えるよね|unit|
-きみにいっぱい☆|unit|
-咲いてJewel|unit|
-Near to You|unit|
-チョコレート？レモネード？どっち??|unit|
-認めてくれなくたっていいよ|unit|
-Starry Night|unit|
-熱情エナモラル|unit|
-はにかみdays|solo|
-AnemoneStar|solo|
-ステップ！|solo|
-ニャンと☆スペクタクル|solo|
-SUPER LOVE☆|solo|
-NUDIE★|solo|
-空と風と恋のワルツ|solo|
-Sparkling Girl|solo|
-おかしな国のおかし屋さん|solo|
-Bloody Festa|solo|
-青空リレーション|solo|
-PANDEMIC ALONE|solo|
-にょわにょわーるど☆|solo|
-cherrymerrycherry|solo|
-スローライフ・ファンタジー|solo|
-Frozen Tears|solo|
-メルヘン∞メタモルフォーゼ！|solo|
-薄紅|solo|
-たくさん！|solo|
-Neo Beautiful Pain|solo|
-マイ・スイート・ハネムーン|solo|
-わたぐも|solo|
-サイキック！ぱーりーないと☆|solo|
-フレデリカ、猫やめるよ|solo|
-Dreaming of you|solo|
-Voyage|solo|
-みなぎれ！ボボボンバー|solo|
-PROUST EFFECT|solo|
-if|solo|
-踊りまくろ☆ダンシング・ナイト|solo|
-銀河図書館|solo|
-アツアツ♪マカロニグラタン|solo|
-Private Sign|solo|
-Dear My Dreamers|solo|
-ハピガ！|solo|
-花のことば|solo|
-ヒトトキトキメキ|solo|
-夢幻ノ救憐唱 ～堕チル星ノ調ベ～|solo|
-to you for me|solo|
-反逆的同一性 -Rebellion Identity-|solo|
-愛の讃歌|solo|
-おねえちゃんデスコ|solo|
-ヒカリ→シンコキュウ→ミライ|solo|
-サニードロップ|solo|
-Blessing|solo|
-銀のイルカと熱い風|unit|
-とんでいっちゃいたいの|unit|
-夏恋 -NATSU KOI-|unit|
-CoCo夏夏夏 Holiday|unit|
-秋風に手を振って|unit|
-Halloween♥Code|unit|
-さよならアンドロメダ|unit|
-空想探査計画|unit|
-ツインテールの風|unit|
-White again|unit|
-Frost|unit|
-冬空プレシャス|unit|
-桜の風|unit|
-HARURUNRUN|unit|
-未完成の歴史|unit|
-Spring Screaming|unit|
-不埒なCANVAS|unit|
-印象|unit|
-躍るFLAGSHIP|unit|
-Athanasia|unit|
-イケナイGO AHEAD|unit|
-Driving My Way|unit|
-ずるじゃん|solo|
-日々あどべんちゃーなのでしてー|solo|
-Myself|solo|
-純情接近STORY|solo|
-Reflective illumination night|solo|
-ハンドメイドスマイル|solo|
-DELIGHT|solo|
-Arrowhead|solo|
-Bullet Ride|solo|
-ネコドル☆オーバー・ザ・ワールド|solo|
-大阪タコちゃんラブちゃん|solo|
-WET|solo|
-なみだのくに|solo|
-Little More|solo|
-読んで！甘辛Script|solo|
-碧空ノ一路|solo|
-DYNAMITE FEVER MEGAMIX|solo|
-青春のWanna!|solo|
-Merry Warm Bodies|solo|
-Darkness|solo|
-Cosmo Cosme|solo|
-さいきっく☆うぉんちゅー！|solo|
-Coffret Comet|solo|
-ひだまりの中で|solo|
-そのままで|solo|
-シンデレラNo.1|unit|
-ROSE ～禁じられた愛～|unit|
-大好きのブーケ|unit|
-すりーぷすきっぷ|unit|
-Virgin Love|unit|
-炎の華|solo|
-LOVE☆ハズカム|solo|
-ドレミファクトリー！|unit|
-あこがれステッチ|solo|
-ひまわりマークをさがせ！|solo|
-GEMSTONE|solo|
-Star!!|unit|
-夕映えプレゼント|unit|
-Memories|unit|
-できたてEvo! Revo! Generation!|unit|
--LEGNE- 仇なす剣 光の旋律|solo|
-Happy×2 Days|unit|
-LET'S GO HAPPY!!|unit|
-ØωØver!!|unit|
-GOIN'!!!|unit|
-Shine!!|unit|
-夢色ハーモニー|unit|
-私色ギフト|unit|
-Heart Voice|unit|
-Wonder goes on!!|unit|
-Rockin' Emotion|solo|
-この空の下|unit|
-Trancing Pulse|unit|
-Nebula Sky|solo|
-心もよう|unit|
-流れ星キセキ|unit|
-M@GIC☆|unit|
-Nocturne|unit|
-shabon song|unit|
-あいくるしい|unit|
-Lunatic Show|unit|
-Flip Flop|unit|
-青空エール|unit|
-STORY|unit|
-キラッ！満開スマイル|unit|
-エチュードは1曲だけ|unit|
-SUN♡FLOWER|unit|
-きらりんロボのテーマ|solo|
-Blooming Days|unit|
-秋めいて Ding Dong Dang!|unit|
-Snow＊Love|unit|
-いとしーさー♥|unit|
-なつっこ音頭|unit|
-さよならアロハ|unit|
-Dreaming Star|solo|
-きゅん・きゅん・まっくす|unit|
-Max Beat|unit|
-TAKAMARI☆CLIMAXXX!!!!!|unit|
-Sing the Prologue♪|unit|
-春恋フレーム|solo|
-私色のプレリュード|solo|
-世界滅亡 or KISS|solo|
-ダイアモンド・アテンション|unit|
-オヤマトペ♪|solo|
-弾丸サバイバー|solo|
-Shinobi 4.0 忍者のすゝめ|solo|
-君のステージ衣装、本当は...|unit|
-プライスレス ドーナッCyu♡|solo|
-思い出じゃない今日を|solo|
-初夢をあなたと|solo|
-Life is HaRMONY|unit|
-Milky Mode|solo|
-泡沫のアイオーン|solo|
-満願成就♪巫女の神頼み！|solo|
-ぴにゃこら太絵かき歌|solo|
-オウムアムアに幸運を|unit|
-Shine In The Sky☆|unit|
-よりみちリトルスター|unit|
-Nightwear|unit|
-ACE|solo|
-アイム・ア・リトル・プリンセス ～お星さまにお願い～|solo|
-アタシガルール|solo|
-ゼロトゥワン!!|unit|
-グッデイ・グッナイ|unit|
-キラメキ☆|unit|
-とくとく……とく……|solo|
-おめざめめーめー|solo|
-とどけ！ アイドル|unit|
-Snow Wings|unit|
-Tulip|unit|
-ハイファイ☆デイズ|unit|
-生存本能ヴァルキュリア|unit|
-純情Midnight伝説|unit|
-Love∞Destiny|unit|
-サマカニ!!|unit|
-BEYOND THE STARLIGHT|unit|
-ラブレター|unit|
-Jet to the Future|unit|
-あんきら！？狂騒曲|unit|
-命燃やして恋せよ乙女|unit|
-Sweet Witches' Night 〜6人目はだぁれ〜|unit|
-情熱ファンファンファーレ|unit|
-桜の頃|unit|
-∀NSWER|unit|
-Nothing but You|unit|
-モーレツ★世直しギルティ！|unit|
-With Love|unit|
-リトルリドル|unit|
-Kawaii make MY day!|unit|
-双翼の独奏歌|unit|
-イリュージョニスタ！|unit|
-Twin☆くるっ★テール|unit|
-Trinity Field|unit|
-Happy New Yeah!|unit|
-美に入り彩を穿つ|unit|
-Vast world|unit|
-凸凹スピードスター|unit|
-クレイジークレイジー|unit|
-ガールズ・イン・ザ・フロンティア|unit|
-Pretty Liar|unit|
-アンデッド・ダンスロック|unit|
-Sunshine See May|unit|
-Palette|unit|
-義勇忍侠花吹雪|unit|
-Needle Light|unit|
-Fascinate|unit|
-O-Ku-Ri-Mo-No Sunday!|unit|
-無重力シャトル|unit|
-バベル|unit|
-TRUE COLORS|unit|
-ステップ&スキップ|unit|
-Gossip Club|unit|
-Secret Daybreak|unit|
-ギュっとMilky Way|unit|
-幸せの法則 ～ルール～|unit|
-Gaze and Gaze|unit|
-輝け！ビートシューター|unit|
-Great Journey|unit|
-オタク is LOVE!|unit|
-ほほえみDiary|unit|
-太陽の絵の具箱|unit|
-Joker|unit|
-ヒーローヴァーサスレイナンジョー|unit|
-Go Just Go!|unit|
-オレンジタイム|unit|
-THE VILLAIN’S NIGHT|unit|
-Wish you Happiness!!|unit|
-EVIL LIVE|unit|
-Just Us Justice|unit|
-Hungry Bambi|unit|
-Home Sweet Home|unit|
-パ・リ・ラ|unit|
-Secret Mirage|unit|
-レッド・ソール|unit|
-星環世界|unit|
-Drastic Melody|unit|
-堕ちる果実|unit|
-Demolish|unit|
-ストリート・ランウェイ|unit|
-ラビューダ♡トライアングル|unit|
-まほうのまくら|unit|
-メモリーブロッサム|unit|
-No One Knows|unit|
-チカラ！イズ！ぱわー！！|unit|
-ささのはに、うたかたに。|unit|
-サマーサイダー|unit|
-ギョーてん！しーわーるど！|unit|
-廻談詣り|unit|
-MOTTO!|unit|
-UNIQU3 VOICES!!!|unit|
-ダンシング・デッド|unit|
-Majoram Therapie|unit|
-ハートボイルドウォーズ|unit|
-Isosceles|unit|
-N.O.R.〜Notes of Revolution〜革命についての覚書|unit|
-ミライコンパス|unit|
-さやけき花の生命に|unit|
-全開!ミラクルアドベンチャー!|unit|
-Night Time Wander|unit|
-ノートの中のテラリウム|unit|
-無限L∞PだLOVE♡|unit|
-Hardcore Toyworld|unit|
-HALLOWEEN GAME|unit|
-D-ark L-ily's Grin|unit|
-Teeenage☆Groovin‘|unit|
-ワタシ御伽ばなシ|unit|
-ミステリーハート|unit|
-スバル|unit|
-書きかけのラブレター|unit|
-ジュビリー|unit|
-神様！絶対だよ|unit|
-アッパレ♪Mahara★Japaaan!|unit|
-流星浪漫|unit|
-Enishi|unit|
-バラカストーリア ～月と太陽に祝福を～|unit|
-モラトリアム|unit|
-Fantasia for the Girls|unit|
-Fin[e]～美しき終焉～|unit|
-EPHEMERAL AЯROW|unit|
-We wish your smile|unit|
-スマイルファンタジー|unit|
-イーリャンサンキュー|unit|
-禍魂朧夜|unit|
-Morgana|unit|
-オトメゴコロ更新中|unit|
-がおちゅー♪さふぁりぱーく！|unit|
-EVERAFTER|unit|
-Yes! Party Time!!|unit|
-Treasure☆|unit|
-Stage bye Stage|unit|
-スパイスパラダイス|unit|
-Starry-Go-Round|unit|
-comic cosmic|unit|
-ミラーボール・ラブ|unit|
-Unlock Starbeat|unit|
-かぼちゃ姫|unit|
-トロピカルガール|unit|
-New bright stars|unit|
-悠久星涼|unit|
-Come to you|unit|
-スターライトステージ|unit|
-もしも「カワイイ」が世界からなくなっても|unit|
-恒久のユニバース|unit|
-Neon Sphere|unit|
-クロス×オーバー！|unit|
-Poppin' para Pong!|unit|
-Cookie Dough|unit|
-`;
-    const ALL_SONGS = RAW_DATA.trim().split("\n")
+    const ALL_SONGS = (typeof RAW_DATA !== "undefined" ? RAW_DATA : "").trim().split("\n")
       .filter(line => line.includes("|"))
       .map(line => {
         const [title, dept, img] = line.split("|");
@@ -719,6 +227,7 @@ Cookie Dough|unit|
           img: img ? img.trim() : ""
         };
       });
+
     const TOP_N = 15;
     const APPEAR_PER_SONG = 3;
     const DEPARTMENTS = {
@@ -767,8 +276,21 @@ Cookie Dough|unit|
       const deptKeys = Object.keys(DEPARTMENTS);
 
       deptKeys.forEach(key => {
-        const savedData = localStorage.getItem(`deremas_v3_${key}`);
-        const tempSave = localStorage.getItem(`deremas_temp_${key}`);
+        let savedData = null;
+        let tempSave = null;
+        try {
+          const rawSaved = localStorage.getItem(`deremas_v3_${key}`);
+          if (rawSaved) savedData = JSON.parse(rawSaved);
+        } catch (e) {
+          localStorage.removeItem(`deremas_v3_${key}`);
+        }
+        try {
+          const rawTemp = localStorage.getItem(`deremas_temp_${key}`);
+          if (rawTemp) tempSave = JSON.parse(rawTemp);
+        } catch (e) {
+          localStorage.removeItem(`deremas_temp_${key}`);
+        }
+
         const card = document.createElement("div");
         card.className = "dept-card";
 
@@ -777,9 +299,8 @@ Cookie Dough|unit|
         const songCount = ALL_SONGS.filter(s => s.dept === key).length;
 
         let statusHtml = "";
-        if (tempSave) {
-          const parsedTemp = JSON.parse(tempSave);
-          statusHtml = `<span style="font-size:12px; color:#e67e22;">⏸ 中断データあり（${parsedTemp.round} / ${parsedTemp.maxRounds}回から再開）</span>`;
+        if (tempSave && tempSave.round) {
+          statusHtml = `<span style="font-size:12px; color:#e67e22;">⏸ 中断データあり（${tempSave.round} / ${tempSave.maxRounds}回から再開）</span>`;
         } else if (savedData) {
           statusHtml = `<span style="font-size:12px; color:#27ae60;">✅ 完了済み（クリックで再挑戦）</span>`;
         } else {
@@ -802,12 +323,18 @@ Cookie Dough|unit|
       });
 
       const finalBtn = document.getElementById("final-btn");
-      const finalTemp = localStorage.getItem("deremas_temp_final");
+      let finalTemp = null;
+      try {
+        const rawF = localStorage.getItem("deremas_temp_final");
+        if (rawF) finalTemp = JSON.parse(rawF);
+      } catch (e) {
+        localStorage.removeItem("deremas_temp_final");
+      }
+
       if (completedCount === deptKeys.length) {
         finalBtn.disabled = false;
-        if (finalTemp) {
-          const parsedF = JSON.parse(finalTemp);
-          finalBtn.innerText = `⏸ 最終決戦の続きを再開する（${parsedF.history.length}手目から）`;
+        if (finalTemp && finalTemp.history) {
+          finalBtn.innerText = `⏸ 最終決戦の続きを再開する（${finalTemp.history.length}手目から）`;
         } else {
           finalBtn.innerText = `🔥 全部門トップ${TOP_N} 最終決戦を始める！`;
         }
@@ -826,7 +353,6 @@ Cookie Dough|unit|
         finalViewArea.appendChild(fViewBtn);
       }
     }
-
     function showSavedResult(key) {
       const data = JSON.parse(localStorage.getItem(`deremas_v3_${key}`));
       const isFinal = (key === "final");
@@ -980,106 +506,125 @@ Cookie Dough|unit|
 
       if (currentResultMode === "list") {
         for (let i = 0; i < topList.length; i++) {
-const item = topList[i];
-const songTitle = item.score !== undefined ? item.title : item;
-const y = 120 + i * 64;
-ctx.fillStyle = pal.card;
-ctx.beginPath();
-ctx.roundRect(40, y, W - 80, 54, 10);
-ctx.fill();
-ctx.fillStyle = i === 0 ? "#f1c40f" : (i === 1 ? "#bdc3c7" : (i === 2 ? "#e67e22" : pal.primary));
-ctx.beginPath();
-ctx.roundRect(52, y + 10, 46, 34, 8);
-ctx.fill();
-ctx.fillStyle = i < 2 ? "#222" : "#fff";
-ctx.font = "bold 18px sans-serif";
-ctx.textAlign = "center";
-ctx.fillText(${i + 1}, 75, y + 34);
-let textX = 115;
-const img = await loadImg(getSongImage(songTitle));
-if (img) {
-ctx.drawImage(img, 110, y + 5, 44, 44);
-textX = 166;
-}
-ctx.fillStyle = pal.text;
-ctx.font = "bold 20px sans-serif";
-ctx.textAlign = "left";
-const maxTextW = W - textX - 60;
-ctx.fillText(songTitle, textX, y + 35, maxTextW);
-}
-} else {
-const layout = [
-{ x: 40,  y: 120, w: 720, h: 190 },
-{ x: 40,  y: 318, w: 356, h: 140 },
-{ x: 404, y: 318, w: 356, h: 140 },
-{ x: 40,  y: 466, w: 235, h: 115 },
-{ x: 283, y: 466, w: 235, h: 115 },
-{ x: 525, y: 466, w: 235, h: 115 },
-{ x: 40,  y: 589, w: 356, h: 85 },
-{ x: 404, y: 589, w: 356, h: 85 },
-{ x: 40,  y: 682, w: 356, h: 85 },
-{ x: 404, y: 682, w: 356, h: 85 },
-{ x: 40,  y: 775, w: 138, h: 65 },
-{ x: 185, y: 775, w: 138, h: 65 },
-{ x: 331, y: 775, w: 138, h: 65 },
-{ x: 476, y: 775, w: 138, h: 65 },
-{ x: 622, y: 775, w: 138, h: 65 }
-];
-const tileColors = ["#2980b9", "#e84393", "#e67e22", "#16a085", "#8e44ad", "#2c3e50"];
-for (let i = 0; i < Math.min(topList.length, layout.length); i++) {
-const item = topList[i];
-const songTitle = item.score !== undefined ? item.title : item;
-const box = layout[i];
-ctx.save();
-ctx.beginPath();
-ctx.roundRect(box.x, box.y, box.w, box.h, 12);
-ctx.clip();
-const img = await loadImg(getSongImage(songTitle));
-if (img) {
-ctx.drawImage(img, box.x, box.y, box.w, box.h);
-} else {
-ctx.fillStyle = tileColors[i % tileColors.length];
-ctx.fillRect(box.x, box.y, box.w, box.h);
-}
-const grad = ctx.createLinearGradient(0, box.y, 0, box.y + box.h);
-grad.addColorStop(0, "rgba(0,0,0,0.1)");
-grad.addColorStop(1, "rgba(0,0,0,0.8)");
-ctx.fillStyle = grad;
-ctx.fillRect(box.x, box.y, box.w, box.h);
-ctx.fillStyle = "#fff";
-ctx.font = i === 0 ? "bold 18px sans-serif" : "bold 13px sans-serif";
-ctx.textAlign = "left";
-ctx.fillText(${i + 1}位, box.x + 12, box.y + box.h - (i === 0 ? 44 : 28));
-ctx.font = i === 0 ? "bold 26px sans-serif" : (i < 6 ? "bold 18px sans-serif" : "bold 14px sans-serif");
-ctx.fillText(songTitle, box.x + 12, box.y + box.h - 12, box.w - 24);
-ctx.restore();
-}
-}
-const dataUrl = canvas.toDataURL("image/png");
-document.getElementById("preview-generated-img").src = dataUrl;
-document.getElementById("img-modal").style.display = "flex";
-}
-function closeImgModal() {
-document.getElementById("img-modal").style.display = "none";
-}
-function shareToX() {
-const top5 = currentResultData.slice(0, 5).map((item, idx) => {
-const title = item.score !== undefined ? item.title : item;
-return ${idx + 1}位：${title};
-}).join("\n");
-const text = 【${currentResultTitle}】\n${top5}\n\n#デレマス楽曲ソート\n;
-const url = encodeURIComponent(window.location.href);
-window.open(https://twitter.com{encodeURIComponent(text)}&url=${url}, "_blank");
-}
-let currentUndoAction = null;
-let currentSaveAction = null;
-function handleUndo() {
-if (currentUndoAction) currentUndoAction();
-}
-function handleSaveAndExit() {
-if (currentSaveAction) currentSaveAction();
-backToMenu();
-}   
+          const item = topList[i];
+          const songTitle = item.score !== undefined ? item.title : item;
+          const y = 120 + i * 64;
+
+          ctx.fillStyle = pal.card;
+          ctx.beginPath();
+          ctx.roundRect(40, y, W - 80, 54, 10);
+          ctx.fill();
+
+          ctx.fillStyle = i === 0 ? "#f1c40f" : (i === 1 ? "#bdc3c7" : (i === 2 ? "#e67e22" : pal.primary));
+          ctx.beginPath();
+          ctx.roundRect(52, y + 10, 46, 34, 8);
+          ctx.fill();
+
+          ctx.fillStyle = i < 2 ? "#222" : "#fff";
+          ctx.font = "bold 18px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`${i + 1}`, 75, y + 34);
+
+          let textX = 115;
+          const img = await loadImg(getSongImage(songTitle));
+          if (img) {
+            ctx.drawImage(img, 110, y + 5, 44, 44);
+            textX = 166;
+          }
+
+          ctx.fillStyle = pal.text;
+          ctx.font = "bold 20px sans-serif";
+          ctx.textAlign = "left";
+          const maxTextW = W - textX - 60;
+          ctx.fillText(songTitle, textX, y + 35, maxTextW);
+        }
+      } else {
+        const layout = [
+          { x: 40,  y: 120, w: 720, h: 190 },
+          { x: 40,  y: 318, w: 356, h: 140 },
+          { x: 404, y: 318, w: 356, h: 140 },
+          { x: 40,  y: 466, w: 235, h: 115 },
+          { x: 283, y: 466, w: 235, h: 115 },
+          { x: 525, y: 466, w: 235, h: 115 },
+          { x: 40,  y: 589, w: 356, h: 85 },
+          { x: 404, y: 589, w: 356, h: 85 },
+          { x: 40,  y: 682, w: 356, h: 85 },
+          { x: 404, y: 682, w: 356, h: 85 },
+          { x: 40,  y: 775, w: 138, h: 65 },
+          { x: 185, y: 775, w: 138, h: 65 },
+          { x: 331, y: 775, w: 138, h: 65 },
+          { x: 476, y: 775, w: 138, h: 65 },
+          { x: 622, y: 775, w: 138, h: 65 }
+        ];
+        const tileColors = ["#2980b9", "#e84393", "#e67e22", "#16a085", "#8e44ad", "#2c3e50"];
+
+        for (let i = 0; i < Math.min(topList.length, layout.length); i++) {
+          const item = topList[i];
+          const songTitle = item.score !== undefined ? item.title : item;
+          const box = layout[i];
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(box.x, box.y, box.w, box.h, 12);
+          ctx.clip();
+
+          const img = await loadImg(getSongImage(songTitle));
+          if (img) {
+            ctx.drawImage(img, box.x, box.y, box.w, box.h);
+          } else {
+            ctx.fillStyle = tileColors[i % tileColors.length];
+            ctx.fillRect(box.x, box.y, box.w, box.h);
+          }
+
+          const grad = ctx.createLinearGradient(0, box.y, 0, box.y + box.h);
+          grad.addColorStop(0, "rgba(0,0,0,0.1)");
+          grad.addColorStop(1, "rgba(0,0,0,0.8)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(box.x, box.y, box.w, box.h);
+
+          ctx.fillStyle = "#fff";
+          ctx.font = i === 0 ? "bold 18px sans-serif" : "bold 13px sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillText(`${i + 1}位`, box.x + 12, box.y + box.h - (i === 0 ? 44 : 28));
+
+          ctx.font = i === 0 ? "bold 26px sans-serif" : (i < 6 ? "bold 18px sans-serif" : "bold 14px sans-serif");
+          ctx.fillText(songTitle, box.x + 12, box.y + box.h - 12, box.w - 24);
+          ctx.restore();
+        }
+      }
+
+      const dataUrl = canvas.toDataURL("image/png");
+      document.getElementById("preview-generated-img").src = dataUrl;
+      document.getElementById("img-modal").style.display = "flex";
+    }
+
+    function closeImgModal() {
+      document.getElementById("img-modal").style.display = "none";
+    }
+
+    function shareToX() {
+      const top5 = currentResultData.slice(0, 5).map((item, idx) => {
+        const title = item.score !== undefined ? item.title : item;
+        return `${idx + 1}位：${title}`;
+      }).join("\n");
+
+      const text = `【${currentResultTitle}】\n${top5}\n\n#デレマス楽曲ソート\n`;
+      const url = encodeURIComponent(window.location.href);
+      window.open(`https://twitter.com{encodeURIComponent(text)}&url=${url}`, "_blank");
+    }
+
+    let currentUndoAction = null;
+    let currentSaveAction = null;
+
+    function handleUndo() {
+      if (currentUndoAction) currentUndoAction();
+    }
+
+    function handleSaveAndExit() {
+      if (currentSaveAction) currentSaveAction();
+      backToMenu();
+    }
+
     function startQualifier(deptKey) {
       const rawList = ALL_SONGS.filter(s => s.dept === deptKey);
       let pool = rawList.map(s => ({ title: s.title, img: s.img, score: 1500, count: 0 }));
@@ -1264,7 +809,6 @@ backToMenu();
         nextRound();
       }
     }
-
     async function startFinal() {
       let finalists = [];
       Object.keys(DEPARTMENTS).forEach(key => {
@@ -1357,43 +901,47 @@ backToMenu();
           while (active.length > 1) {
             const chosenIdx = await askUser(active.map(a => a.at(0)));
             if (mySession !== activeSessionId) return [];
-merged.push(active[chosenIdx].shift());
-active = active.filter(a => a.length > 0);
-}
-if (active.length === 1) merged.push(...active);
-return merged;
-}
-async function fourWayMergeSort(arr) {
-if (arr.length <= 1) return arr;
-const size = Math.ceil(arr.length / 4);
-const s1 = await fourWayMergeSort(arr.slice(0, size));
-const s2 = await fourWayMergeSort(arr.slice(size, size * 2));
-const s3 = await fourWayMergeSort(arr.slice(size * 2, size * 3));
-const s4 = await fourWayMergeSort(arr.slice(size * 3));
-return await mergeFour([s1, s2, s3, s4]);
-}
-const finalRanking = await fourWayMergeSort([...initialShuffled]);
-if (mySession === activeSessionId) {
-localStorage.setItem("deremas_v3_final", JSON.stringify(finalRanking));
-localStorage.removeItem("deremas_temp_final");
-renderResultScreen("🏆 最終決戦 総合ランキング", finalRanking, false);
-}
-}
-runFinalSession();
-}
-function resetAllData() {
-if (confirm("保存されているすべての部門結果・中断データ・最終決戦データを削除しますか？")) {
-Object.keys(DEPARTMENTS).forEach(key => {
-localStorage.removeItem(deremas_v3_${key});
-localStorage.removeItem(deremas_temp_${key});
-});
-localStorage.removeItem("deremas_v3_final");
-localStorage.removeItem("deremas_temp_final");
-initMenu();
-}
-}
-initMenu();
+            merged.push(active[chosenIdx].shift());
+            active = active.filter(a => a.length > 0);
+          }
+          if (active.length === 1) merged.push(...active);
+          return merged;
+        }
+
+        async function fourWayMergeSort(arr) {
+          if (arr.length <= 1) return arr;
+          const size = Math.ceil(arr.length / 4);
+          const s1 = await fourWayMergeSort(arr.slice(0, size));
+          const s2 = await fourWayMergeSort(arr.slice(size, size * 2));
+          const s3 = await fourWayMergeSort(arr.slice(size * 2, size * 3));
+          const s4 = await fourWayMergeSort(arr.slice(size * 3));
+          return await mergeFour([s1, s2, s3, s4]);
+        }
+
+        const finalRanking = await fourWayMergeSort([...initialShuffled]);
+        if (mySession === activeSessionId) {
+          localStorage.setItem("deremas_v3_final", JSON.stringify(finalRanking));
+          localStorage.removeItem("deremas_temp_final");
+          renderResultScreen("🏆 最終決戦 総合ランキング", finalRanking, false);
+        }
+      }
+
+      runFinalSession();
+    }
+
+    function resetAllData() {
+      if (confirm("保存されているすべての部門結果・中断データ・最終決戦データを削除しますか？")) {
+        Object.keys(DEPARTMENTS).forEach(key => {
+          localStorage.removeItem(`deremas_v3_${key}`);
+          localStorage.removeItem(`deremas_temp_${key}`);
+        });
+        localStorage.removeItem("deremas_v3_final");
+        localStorage.removeItem("deremas_temp_final");
+        initMenu();
+      }
+    }
+
+    initMenu();
   </script>
-  window.onerror = function(msg, url, line) { alert("エラー場所: " + line + "行目 / " + msg); };
 </body>
 </html>
